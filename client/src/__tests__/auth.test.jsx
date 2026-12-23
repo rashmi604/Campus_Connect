@@ -152,6 +152,7 @@ describe('CampusConnect Frontend Authentication Flows', () => {
     await waitFor(() => {
       expect(mockAuthService.logoutRequest).toHaveBeenCalledTimes(1);
     });
+    expect(await screen.findByRole('heading', { name: /your campus life/i })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /^login$/i })).toBeInTheDocument();
   });
 

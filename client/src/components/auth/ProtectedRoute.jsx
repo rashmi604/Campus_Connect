@@ -4,7 +4,7 @@ import { Container } from '../common/Container';
 import { LoadingState } from '../common/LoadingState';
 
 export function ProtectedRoute({ children, allowedRoles = null }) {
-  const { isAuthenticated, isLoading, user } = useAuth();
+  const { isAuthenticated, isLoading, logoutRedirect, user } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -21,6 +21,9 @@ export function ProtectedRoute({ children, allowedRoles = null }) {
   }
 
   if (!isAuthenticated) {
+    if (logoutRedirect) {
+      return <Navigate to={logoutRedirect} replace />;
+    }
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 

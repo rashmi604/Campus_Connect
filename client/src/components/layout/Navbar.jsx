@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, LogOut, Menu, User, X } from 'lucide-react';
 import { BrandMark } from '../common/BrandMark';
@@ -15,7 +15,6 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState('home');
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
   const { isAuthenticated, isLoading, logout } = useAuth();
   const isHomeRoute = location.pathname === '/';
 
@@ -66,9 +65,8 @@ export function Navbar() {
   const handleLogout = async () => {
     setIsLoggingOut(true);
     try {
-      await logout();
       setMobileOpen(false);
-      navigate('/');
+      await logout('/');
     } finally {
       setIsLoggingOut(false);
     }

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   Building2,
@@ -24,7 +23,6 @@ const ROLE_TONES = {
 
 export function AccountPage() {
   const { user, logout, logoutAll } = useAuth();
-  const navigate = useNavigate();
   const [actionLoading, setActionLoading] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -32,8 +30,7 @@ export function AccountPage() {
     setActionLoading('single');
     setErrorMessage('');
     try {
-      await logout();
-      navigate('/');
+      await logout('/');
     } catch {
       setErrorMessage('Could not sign out cleanly. Please try again.');
     } finally {
@@ -45,8 +42,7 @@ export function AccountPage() {
     setActionLoading('all');
     setErrorMessage('');
     try {
-      await logoutAll();
-      navigate('/login');
+      await logoutAll('/login');
     } catch {
       setErrorMessage('Could not revoke all sessions. Please try again.');
     } finally {

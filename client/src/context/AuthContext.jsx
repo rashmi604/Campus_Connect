@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from './authContextValue';
 import {
   clearAccessToken,
@@ -21,9 +22,13 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [accessToken, setTokenState] = useState(() => getAccessToken());
   const [isLoading, setIsLoading] = useState(true);
+  const [logoutRedirect, setLogoutRedirect] = useState(null);
   const bootstrapPromiseRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const applyAuthenticatedState = useCallback((nextUser, nextToken) => {
+    setLogoutRedirect(null);
     setAccessToken(nextToken || null);
     setTokenState(nextToken || null);
     setUser(nextUser || null);
@@ -34,6 +39,15 @@ export function AuthProvider({ children }) {
     setTokenState(null);
     setUser(null);
   }, []);
+
+  useEffect(() => {
+    if (!logoutRedirect) return;
+    if (location.pathname === logoutRedirect) {
+      setLogoutRedirect(null);
+    } else {
+      navigate(logoutRedirect, { replace: true });
+    }
+  }, [location.pathname, logoutRedirect, navigate]);
 
   useEffect(() => {
     setAuthFailureHandler(clearAuthenticatedState);
@@ -89,21 +103,29 @@ export function AuthProvider({ children }) {
     [applyAuthenticatedState],
   );
 
-  const logout = useCallback(async () => {
-    try {
-      await logoutRequest();
-    } finally {
-      clearAuthenticatedState();
-    }
-  }, [clearAuthenticatedState]);
+  const logout = useCallback(
+    async (redirectTo = '/') => {
+      try {
+        await logoutRequest();
+      } finally {
+        setLogoutRedirect(redirectTo);
+        clearAuthenticatedState();
+      }
+    },
+    [clearAuthenticatedState],
+  );
 
-  const logoutAll = useCallback(async () => {
-    try {
-      await logoutAllRequest();
-    } finally {
-      clearAuthenticatedState();
-    }
-  }, [clearAuthenticatedState]);
+  const logoutAll = useCallback(
+    async (redirectTo = '/login') => {
+      try {
+        await logoutAllRequest();
+      } finally {
+        setLogoutRedirect(redirectTo);
+        clearAuthenticatedState();
+      }
+    },
+    [clearAuthenticatedState],
+  );
 
   const refreshUser = useCallback(async () => {
     const data = await getCurrentUserRequest();
@@ -134,6 +156,7 @@ export function AuthProvider({ children }) {
       accessToken,
       isAuthenticated: Boolean(user && accessToken),
       isLoading,
+      logoutRedirect,
       register,
       login,
       logout,
@@ -148,6 +171,7 @@ export function AuthProvider({ children }) {
       user,
       accessToken,
       isLoading,
+      logoutRedirect,
       register,
       login,
       logout,
