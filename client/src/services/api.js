@@ -26,11 +26,24 @@ const normalizeApiError = (error) => {
   }
 
   if (error.response) {
+    const status = error.response.status;
+    const isJsonApiError =
+      error.response.data &&
+      typeof error.response.data === 'object' &&
+      typeof error.response.data.message === 'string';
+
+    if ([502, 503, 504].includes(status) || (status === 500 && !isJsonApiError)) {
+      const proxyError = new Error('Unable to reach the CampusConnect API server.');
+      proxyError.code = 'API_UNAVAILABLE';
+      proxyError.status = status;
+      return proxyError;
+    }
+
     const apiError = new Error(
-      error.response.data?.message || `API responded with status ${error.response.status}`,
+      error.response.data?.message || `API responded with status ${status}`,
     );
     apiError.code = 'SERVER_ERROR';
-    apiError.status = error.response.status;
+    apiError.status = status;
     return apiError;
   }
 
