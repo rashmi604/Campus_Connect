@@ -10,11 +10,50 @@ const normalizeBaseUrl = (value) => {
 
 export const API_BASE_URL = normalizeBaseUrl(import.meta.env.VITE_API_URL);
 
+const AUTH_SKIP_REFRESH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+];
+
+let inMemoryAccessToken = null;
+let sharedRefreshPromise = null;
+let onAuthSessionCleared = null;
+
+export const getAccessToken = () => inMemoryAccessToken;
+
+export const setAccessToken = (token) => {
+  inMemoryAccessToken = token || null;
+};
+
+export const clearAccessToken = () => {
+  inMemoryAccessToken = null;
+};
+
+export const setAuthFailureHandler = (handler) => {
+  onAuthSessionCleared = typeof handler === 'function' ? handler : null;
+};
+
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 6000,
+  timeout: 8000,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
+    'X-Requested-With': 'CampusConnect',
+  },
+});
+
+const refreshClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 8000,
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'CampusConnect',
   },
 });
 
@@ -44,6 +83,7 @@ const normalizeApiError = (error) => {
     );
     apiError.code = 'SERVER_ERROR';
     apiError.status = status;
+    apiError.details = error.response.data?.details || null;
     return apiError;
   }
 
@@ -57,9 +97,77 @@ const normalizeApiError = (error) => {
   return unavailableError;
 };
 
+const shouldSkipRefresh = (url = '') => {
+  return AUTH_SKIP_REFRESH_PATHS.some((path) => url.includes(path));
+};
+
+export const refreshAccessToken = () => {
+  if (sharedRefreshPromise) {
+    return sharedRefreshPromise;
+  }
+
+  sharedRefreshPromise = refreshClient
+    .post('/auth/refresh')
+    .then((response) => {
+      const data = response.data;
+      if (data?.accessToken) {
+        setAccessToken(data.accessToken);
+      }
+      return data;
+    })
+    .catch((error) => {
+      const normalized = normalizeApiError(error);
+      if (normalized.status === 401 || normalized.status === 403) {
+        clearAccessToken();
+      }
+      throw normalized;
+    })
+    .finally(() => {
+      sharedRefreshPromise = null;
+    });
+
+  return sharedRefreshPromise;
+};
+
+apiClient.interceptors.request.use((config) => {
+  if (inMemoryAccessToken && !config.headers?.Authorization) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${inMemoryAccessToken}`;
+  }
+  return config;
+});
+
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(normalizeApiError(error)),
+  async (error) => {
+    const originalRequest = error.config;
+    const status = error.response?.status;
+
+    if (
+      status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !shouldSkipRefresh(originalRequest.url)
+    ) {
+      originalRequest._retry = true;
+      try {
+        const refreshed = await refreshAccessToken();
+        if (refreshed?.accessToken) {
+          originalRequest.headers = originalRequest.headers || {};
+          originalRequest.headers.Authorization = `Bearer ${refreshed.accessToken}`;
+          return apiClient(originalRequest);
+        }
+      } catch (refreshError) {
+        clearAccessToken();
+        if (onAuthSessionCleared) {
+          onAuthSessionCleared();
+        }
+        return Promise.reject(refreshError);
+      }
+    }
+
+    return Promise.reject(normalizeApiError(error));
+  },
 );
 
 export const checkApiHealth = async (signal) => {
