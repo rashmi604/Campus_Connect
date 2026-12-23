@@ -1,16 +1,22 @@
 import { Route, Routes } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
+import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { PublicRoute } from '../components/auth/PublicRoute';
 import { LandingPage } from '../pages/LandingPage';
+import { AccountPage } from '../pages/AccountPage';
+import { UnauthorizedPage } from '../pages/UnauthorizedPage';
+import { NotFoundPage } from '../pages/NotFoundPage';
+import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
+import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 
 export function AppRoutes() {
   return (
     <MainLayout>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+
         <Route
           path="/login"
           element={
@@ -27,6 +33,26 @@ export function AppRoutes() {
             </PublicRoute>
           }
         />
+        <Route
+          path="/forgot-password"
+          element={
+            <PublicRoute>
+              <ForgotPasswordPage />
+            </PublicRoute>
+          }
+        />
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <AccountPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </MainLayout>
