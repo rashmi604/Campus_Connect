@@ -1,10 +1,13 @@
 import http from 'node:http';
 import app from './app.js';
 import { env } from './config/env.js';
+import { connectDatabase, disconnectDatabase } from './config/database.js';
 
 const server = http.createServer(app);
 
-const startServer = () => {
+const startServer = async () => {
+  await connectDatabase();
+
   server.listen(env.port, () => {
     console.log(
       `[CampusConnect] Server running in ${env.nodeEnv} mode at http://localhost:${env.port}`,
@@ -12,11 +15,17 @@ const startServer = () => {
   });
 };
 
-const shutdown = (signal) => {
-  console.log(`[CampusConnect] Received ${signal}. Closing HTTP server...`);
-  server.close(() => {
-    console.log('[CampusConnect] Server closed cleanly.');
-    process.exit(0);
+const shutdown = async (signal) => {
+  console.log(`[CampusConnect] Received ${signal}. Closing resources...`);
+  server.close(async () => {
+    try {
+      await disconnectDatabase();
+      console.log('[CampusConnect] Server closed cleanly.');
+      process.exit(0);
+    } catch (error) {
+      console.error('[CampusConnect] Error during shutdown:', error.message);
+      process.exit(1);
+    }
   });
 };
 

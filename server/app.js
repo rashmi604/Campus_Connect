@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import { env } from './config/env.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import apiRoutes from './routes/index.js';
 import { ApiError } from './utils/ApiError.js';
 import { sendSuccess } from './utils/ApiResponse.js';
 
@@ -37,8 +38,11 @@ app.get('/', (_req, res) => {
     service: 'CampusConnect API',
     message: 'Welcome to the CampusConnect API server',
     environment: env.nodeEnv,
+    health: '/api/health',
   });
 });
+
+app.use('/api', apiRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
