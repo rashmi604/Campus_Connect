@@ -1,5 +1,13 @@
 import { Router } from 'express';
-import { login, refresh, register } from '../controllers/authController.js';
+import {
+  getCurrentUser,
+  login,
+  logout,
+  logoutAll,
+  refresh,
+  register,
+} from '../controllers/authController.js';
+import { authenticate } from '../middleware/authenticate.js';
 import { verifyRequestOrigin } from '../middleware/csrfProtection.js';
 import { authRateLimiter, refreshRateLimiter } from '../middleware/rateLimiters.js';
 import { validateRequest } from '../middleware/validateRequest.js';
@@ -24,5 +32,11 @@ router.post(
 );
 
 router.post('/refresh', verifyRequestOrigin, refreshRateLimiter, refresh);
+
+router.post('/logout', verifyRequestOrigin, logout);
+
+router.post('/logout-all', verifyRequestOrigin, authenticate, logoutAll);
+
+router.get('/me', authenticate, getCurrentUser);
 
 export default router;

@@ -204,3 +204,35 @@ export const rotateRefreshSession = async (rawRefreshToken, metadata = {}) => {
     refreshToken: formatRefreshToken(updatedSession._id.toString(), newRefreshSecret),
   };
 };
+
+export const revokeSessionByRefreshToken = async (rawRefreshToken) => {
+  const parsed = parseRefreshToken(rawRefreshToken);
+  if (!parsed) {
+    return false;
+  }
+
+  const session = await Session.findById(parsed.sessionId).select('+refreshTokenHash');
+  if (!session || session.revokedAt) {
+    return false;
+  }
+
+  const presentedHash = hashOpaqueToken(parsed.secret);
+  if (!safeCompareHash(presentedHash, session.refreshTokenHash)) {
+    return false;
+  }
+
+  await Session.updateOne(
+    { _id: session._id, revokedAt: null },
+    { $set: { revokedAt: new Date() } },
+  );
+
+  return true;
+};
+
+export const revokeAllUserSessions = async (userId) => {
+  const result = await Session.updateMany(
+    { userId, revokedAt: null },
+    { $set: { revokedAt: new Date() } },
+  );
+  return result.modifiedCount;
+};

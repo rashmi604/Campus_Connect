@@ -2,6 +2,8 @@ import { env } from '../config/env.js';
 import {
   loginUser,
   registerStudent,
+  revokeAllUserSessions,
+  revokeSessionByRefreshToken,
   rotateRefreshSession,
 } from '../services/authService.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
@@ -68,4 +70,35 @@ export const refresh = async (req, res) => {
     res.clearCookie(env.refreshCookieName, getClearRefreshCookieOptions());
     throw error;
   }
+};
+
+export const logout = async (req, res) => {
+  const rawRefreshToken = req.cookies?.[env.refreshCookieName];
+  if (rawRefreshToken) {
+    await revokeSessionByRefreshToken(rawRefreshToken);
+  }
+  res.clearCookie(env.refreshCookieName, getClearRefreshCookieOptions());
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Logged out successfully.',
+  });
+};
+
+export const logoutAll = async (req, res) => {
+  await revokeAllUserSessions(req.user.id);
+  res.clearCookie(env.refreshCookieName, getClearRefreshCookieOptions());
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Logged out from all active sessions.',
+  });
+};
+
+export const getCurrentUser = (req, res) => {
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Authenticated user retrieved.',
+    user: req.user,
+  });
 };

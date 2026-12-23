@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
+    "seed:admin": "node scripts/seedAdmin.js",
     "lint": "eslint ."
   },
   "dependencies": {
