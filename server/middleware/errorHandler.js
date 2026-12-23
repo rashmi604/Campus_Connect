@@ -15,6 +15,9 @@ export const errorHandler = (err, _req, res, _next) => {
   } else if (err.name === 'CastError') {
     statusCode = 400;
     message = `Invalid ${err.path}: ${err.value}`;
+  } else if (err.code === 11000) {
+    statusCode = 409;
+    message = 'A record with that unique value already exists.';
   }
 
   if (statusCode >= 500 && !env.isTest) {
