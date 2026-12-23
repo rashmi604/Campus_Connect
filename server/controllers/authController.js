@@ -1,7 +1,14 @@
 import { env } from '../config/env.js';
-import { loginUser, registerStudent } from '../services/authService.js';
+import {
+  loginUser,
+  registerStudent,
+  rotateRefreshSession,
+} from '../services/authService.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
-import { getRefreshCookieOptions } from '../utils/tokenUtils.js';
+import {
+  getClearRefreshCookieOptions,
+  getRefreshCookieOptions,
+} from '../utils/tokenUtils.js';
 
 const getRequestMetadata = (req) => ({
   userAgent: req.get('user-agent') || 'Unknown',
@@ -38,4 +45,27 @@ export const login = async (req, res) => {
     accessToken,
     user,
   });
+};
+
+export const refresh = async (req, res) => {
+  const rawRefreshToken = req.cookies?.[env.refreshCookieName];
+
+  try {
+    const { user, accessToken, refreshToken } = await rotateRefreshSession(
+      rawRefreshToken,
+      getRequestMetadata(req),
+    );
+
+    res.cookie(env.refreshCookieName, refreshToken, getRefreshCookieOptions());
+
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Session refreshed.',
+      accessToken,
+      user,
+    });
+  } catch (error) {
+    res.clearCookie(env.refreshCookieName, getClearRefreshCookieOptions());
+    throw error;
+  }
 };

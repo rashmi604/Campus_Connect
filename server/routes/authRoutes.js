@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { login, register } from '../controllers/authController.js';
+import { login, refresh, register } from '../controllers/authController.js';
 import { verifyRequestOrigin } from '../middleware/csrfProtection.js';
-import { authRateLimiter } from '../middleware/rateLimiters.js';
+import { authRateLimiter, refreshRateLimiter } from '../middleware/rateLimiters.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import { loginSchema, registerSchema } from '../validators/authValidators.js';
 
@@ -22,5 +22,7 @@ router.post(
   validateRequest(loginSchema),
   login,
 );
+
+router.post('/refresh', verifyRequestOrigin, refreshRateLimiter, refresh);
 
 export default router;

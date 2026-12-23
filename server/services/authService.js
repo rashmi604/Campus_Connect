@@ -7,6 +7,8 @@ import {
   generateRefreshSecret,
   getRefreshExpiryDate,
   hashOpaqueToken,
+  parseRefreshToken,
+  safeCompareHash,
   signAccessToken,
 } from '../utils/tokenUtils.js';
 
@@ -110,5 +112,95 @@ export const loginUser = async ({ email, password }, metadata = {}) => {
     user: user.toSafeObject(),
     accessToken,
     refreshToken,
+  };
+};
+
+export const rotateRefreshSession = async (rawRefreshToken, metadata = {}) => {
+  const parsed = parseRefreshToken(rawRefreshToken);
+  if (!parsed) {
+    throw new ApiError(401, 'Invalid or missing refresh token.');
+  }
+
+  const now = new Date();
+  const presentedHash = hashOpaqueToken(parsed.secret);
+  const existingSession = await Session.findById(parsed.sessionId).select('+refreshTokenHash');
+
+  if (!existingSession) {
+    throw new ApiError(401, 'Session not found. Please log in again.');
+  }
+
+  if (existingSession.revokedAt) {
+    throw new ApiError(401, 'Session has been revoked. Please log in again.');
+  }
+
+  if (existingSession.expiresAt <= now) {
+    await Session.updateOne(
+      { _id: existingSession._id, revokedAt: null },
+      { $set: { revokedAt: now } },
+    );
+    throw new ApiError(401, 'Session has expired. Please log in again.');
+  }
+
+  if (!safeCompareHash(presentedHash, existingSession.refreshTokenHash)) {
+    await Session.updateOne(
+      { _id: existingSession._id, revokedAt: null },
+      { $set: { revokedAt: now } },
+    );
+    throw new ApiError(401, 'Refresh token reuse detected. Session has been revoked.');
+  }
+
+  const { userAgent, ipAddress } = normalizeMetadata(metadata);
+  const newRefreshSecret = generateRefreshSecret();
+  const newRefreshHash = hashOpaqueToken(newRefreshSecret);
+  const newExpiresAt = getRefreshExpiryDate();
+
+  const updatedSession = await Session.findOneAndUpdate(
+    {
+      _id: existingSession._id,
+      revokedAt: null,
+      refreshTokenHash: existingSession.refreshTokenHash,
+      expiresAt: { $gt: now },
+    },
+    {
+      $set: {
+        refreshTokenHash: newRefreshHash,
+        lastUsedAt: now,
+        expiresAt: newExpiresAt,
+        userAgent,
+        ipAddress,
+      },
+    },
+    { returnDocument: 'after' },
+  );
+
+  if (!updatedSession) {
+    await Session.updateOne(
+      { _id: existingSession._id, revokedAt: null },
+      { $set: { revokedAt: now } },
+    );
+    throw new ApiError(401, 'Refresh token reuse detected. Session has been revoked.');
+  }
+
+  const user = await User.findById(updatedSession.userId);
+  if (!user) {
+    await Session.updateOne({ _id: updatedSession._id }, { $set: { revokedAt: now } });
+    throw new ApiError(401, 'Account not found. Please log in again.');
+  }
+
+  if (user.accountStatus !== 'active') {
+    await Session.updateOne({ _id: updatedSession._id }, { $set: { revokedAt: now } });
+    throw new ApiError(403, 'Your account is currently suspended. Please contact an administrator.');
+  }
+
+  const accessToken = signAccessToken({
+    userId: user._id,
+    sessionId: updatedSession._id,
+    role: user.role,
+  });
+
+  return {
+    user: user.toSafeObject(),
+    accessToken,
+    refreshToken: formatRefreshToken(updatedSession._id.toString(), newRefreshSecret),
   };
 };
