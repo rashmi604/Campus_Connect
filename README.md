@@ -4,7 +4,7 @@
 
 CampusConnect is a full-stack portfolio project being built to give college students, organizers, and administrators one unified hub for campus events, hackathons, workshops, competitions, internships, and community opportunities.
 
-> **Current Status:** **Module 1 Complete** — Project Initialization, Architecture & UI Foundation. Future modules (authentication, dashboards, event management, registrations, etc.) are intentionally not implemented yet.
+> **Current Status:** **Module 2 Complete** — Secure Authentication & Role-Based Authorization (built on top of Module 1's architecture & UI foundation). Dashboards, event management, registrations, and notifications belong to upcoming modules.
 
 ---
 
@@ -12,16 +12,16 @@ CampusConnect is a full-stack portfolio project being built to give college stud
 
 1. [Project Introduction](#project-introduction)
 2. [Problem Statement](#problem-statement)
-3. [Project Objectives](#project-objectives)
-4. [Implemented vs. Planned Features](#implemented-vs-planned-features)
-5. [Technology Stack](#technology-stack)
-6. [Architecture Overview](#architecture-overview)
-7. [Folder Structure](#folder-structure)
-8. [Prerequisites](#prerequisites)
-9. [Installation Instructions](#installation-instructions)
-10. [Environment Setup](#environment-setup)
-11. [Development Commands](#development-commands)
-12. [API Health Endpoint](#api-health-endpoint)
+3. [Implemented vs. Planned Features](#implemented-vs-planned-features)
+4. [Technology Stack](#technology-stack)
+5. [Authentication & Security Architecture](#authentication--security-architecture)
+6. [Folder Structure](#folder-structure)
+7. [Prerequisites](#prerequisites)
+8. [Installation Instructions](#installation-instructions)
+9. [Environment Setup](#environment-setup)
+10. [Initial Admin Provisioning](#initial-admin-provisioning)
+11. [Development & Test Commands](#development--test-commands)
+12. [API Endpoints](#api-endpoints)
 13. [Current Development Status](#current-development-status)
 14. [Planned Modules](#planned-modules)
 15. [GitHub Repository](#github-repository)
@@ -30,45 +30,43 @@ CampusConnect is a full-stack portfolio project being built to give college stud
 
 ## Project Introduction
 
-College life generates a constant stream of opportunities across departments, clubs, and external organizations. CampusConnect is being engineered as a modern, modular MERN monorepo with a clean SaaS interface and a scalable REST API backend to bring those opportunities together in one place.
+College life generates a constant stream of opportunities across departments, clubs, and external organizations. CampusConnect is engineered as a modular MERN monorepo with a clean SaaS interface and a security-focused Express REST API.
 
 ---
 
 ## Problem Statement
 
-Students frequently miss valuable campus events, hackathons, workshops, and internship deadlines because announcements are fragmented across chat groups, posters, spreadsheets, and email threads. Club organizers also lack a consistent workspace to publish listings and coordinate participation across campus.
-
----
-
-## Project Objectives
-
-- Establish a clean, modular MERN monorepo that separates frontend and backend concerns.
-- Build a cohesive, accessible, responsive design system suitable for portfolio evaluation.
-- Deliver a production-structured Express REST API with security middleware, request logging, centralized error handling, and real MongoDB Atlas readiness.
-- Verify live frontend-to-backend communication with honest reporting of server and database states.
-- Maintain clean Git history with meaningful, incremental commits.
+Students frequently miss valuable campus events, hackathons, workshops, and internship deadlines because announcements are fragmented across chat groups, posters, spreadsheets, and email threads. Organizers also lack a unified platform to publish listings and coordinate participation across campus.
 
 ---
 
 ## Implemented vs. Planned Features
 
-### Implemented in Module 1
+### Implemented (Module 1 + Module 2)
 
-- Monorepo structure with separate `client/` and `server/` packages.
-- React 19 + Vite + Tailwind CSS v4 frontend foundation with ESLint 9.
-- Reusable UI component library (`BrandMark`, `Badge`, `Button`, `Container`, `SectionHeading`, `FeatureCard`, `CTASection`, `LoadingState`, `SystemStatusCard`, `Navbar`, `Footer`, `MainLayout`, `NotFoundPage`).
-- Responsive public landing page with navigation bar, hero section, platform capability cards, three-step workflow, clearly illustrative opportunity preview with category tabs, role overview, live API health panel, CTA section, and footer.
-- Modular Express 5 backend with `helmet`, `cors`, `morgan`, JSON parsing, centralized `notFound` and `errorHandler` middleware, and environment configuration loader.
-- Reusable Mongoose database connection utility supporting MongoDB Atlas (`MONGODB_URI`) that reports real connection status without faking connectivity.
-- `GET /api/health` endpoint integrated with the React frontend via centralized Axios client (`client/src/services/api.js`) and `useApiHealth` hook.
-- Root-level scripts using `concurrently` to run client and server together or independently.
-- Environment templates (`.env.example`, `client/.env.example`, `server/.env.example`) and comprehensive `.gitignore`.
+**Module 1 — Architecture & UI Foundation**
+- Monorepo architecture with separate `client/` and `server/` packages.
+- React 19 + Vite 6 + Tailwind CSS v4 design system and reusable SaaS component library.
+- Responsive landing page with Navbar, Hero, Feature cards, How It Works, illustrative Platform Preview, About & role cards, Live API Health Check panel, CTA banner, Footer, and 404 route.
+- Express 5 backend with `helmet`, `cors` (strict origin list + credentials), `morgan`, JSON parsing, centralized `notFound` / `errorHandler` middleware, Mongoose Atlas-ready connection helper, and `GET /api/health`.
+- Root `concurrently` scripts and environment templates.
+
+**Module 2 — Secure Authentication & Role-Based Authorization**
+- Mongoose models: `User`, `Session`, and `PasswordResetToken` with indexes, TTL expiry, and hidden sensitive fields.
+- Zod v4 backend request validation, bcrypt password hashing (configurable rounds, max 72 UTF-8 bytes), and strong password policy.
+- Short-lived JWT access tokens (`15m`, HS256, issuer/audience/session-bound) kept strictly in frontend memory (no `localStorage` / `sessionStorage`).
+- Cryptographically random rotating refresh tokens stored as SHA-256 hashes inside persistent MongoDB sessions and delivered via HTTP-only cookies.
+- Atomic refresh-token rotation with reuse detection (replaying a rotated token revokes the entire session immediately).
+- CSRF origin/referer validation, strict credentialed CORS, and per-route rate limiters.
+- Full auth endpoints: register (always `student`), login, refresh, logout, logout-all, current user (`GET /api/auth/me`), forgot password (Nodemailer SMTP or dev-only console link), and reset password.
+- Reusable `authenticate` and `authorize(...roles)` middleware (`student`, `organizer`, `admin`).
+- Secure initial admin provisioning script (`server/scripts/seedAdmin.js`).
+- Frontend `AuthContext`, single-flight Axios refresh interceptor, `ProtectedRoute` / `PublicRoute` guards, dynamic auth-aware `Navbar`, and pages: `/login`, `/register`, `/forgot-password`, `/reset-password/:token`, `/account`, `/unauthorized`.
+- Automated Vitest suites: **18 backend integration tests** (Supertest + isolated MongoDB) and **9 frontend tests** (React Testing Library).
 
 ### Planned for Future Modules (Not Yet Implemented)
 
-- User registration, login, JWT authentication, and password reset.
-- Role-based workspaces for **Student**, **Organizer**, and **Admin**.
-- Full Mongoose data models for users, events, registrations, and communities.
+- Full **Student**, **Organizer**, and **Admin** dashboards.
 - Event CRUD, search, filtering, and opportunity bookmarking.
 - Event registrations, QR attendance, notifications, and analytics.
 
@@ -79,28 +77,35 @@ Students frequently miss valuable campus events, hackathons, workshops, and inte
 | Layer | Technologies |
 | --- | --- |
 | **Frontend** | React 19, Vite 6, JavaScript (ESM), Tailwind CSS v4, React Router DOM 7, Axios, Lucide React, Framer Motion |
-| **Backend** | Node.js, Express 5, REST API architecture, Mongoose 9, dotenv, CORS, Helmet, Morgan |
-| **Database** | MongoDB / MongoDB Atlas (ready via `MONGODB_URI`) |
-| **Tooling** | npm, concurrently, ESLint 9, Git, GitHub |
+| **Backend** | Node.js, Express 5, Mongoose 9, Zod v4, bcryptjs, jsonwebtoken, cookie-parser, express-rate-limit, Nodemailer, Helmet, CORS, Morgan, dotenv |
+| **Database** | MongoDB / MongoDB Atlas |
+| **Testing & Tooling** | Vitest, Supertest, React Testing Library, jsdom, ESLint 9, concurrently, Git, GitHub |
 
 ---
 
-## Architecture Overview
+## Authentication & Security Architecture
 
 ```text
-Browser (React + Vite + Tailwind CSS)
-   │  http://localhost:5173
-   │  Axios client (VITE_API_URL or Vite /api proxy)
-   ▼
-Express REST API (Node.js)
-   │  http://localhost:5000
-   │  Helmet · CORS · Morgan · JSON Parser · Centralized Error Handler
-   ├── GET /             → API welcome response
-   └── GET /api/health   → Live server & MongoDB status
-   ▼
-Mongoose Connection Utility (server/config/database.js)
-   └── MongoDB Atlas (via MONGODB_URI; reports "disconnected" if unconfigured)
+Browser (React + AuthContext)
+  ├── Access Token (15m JWT): kept ONLY in JS memory (never Web Storage)
+  ├── Refresh Cookie (7d opaque `<sessionId>.<secret>`): HttpOnly, path=/api/auth
+  └── Axios single-flight interceptor: retries 401 once via POST /api/auth/refresh
+           │  withCredentials: true + X-Requested-With: CampusConnect
+           ▼
+Express 5 API
+  ├── Helmet · strict CORS (credentials: true) · Origin/Referer CSRF check
+  ├── Rate limiters (auth, refresh, password reset) · Zod v4 validation
+  ├── authenticate: verifies JWT + active Session + active User + passwordChangedAt
+  └── authorize(...roles): enforces student / organizer / admin access server-side
+           │
+           ▼
+MongoDB (User · Session · PasswordResetToken)
+  ├── User.passwordHash: bcrypt (12 rounds default, select: false)
+  ├── Session.refreshTokenHash: SHA-256 (atomic rotation + reuse revocation)
+  └── PasswordResetToken.tokenHash: SHA-256 (one-time atomic consumption + TTL)
 ```
+
+For cross-origin production deployments, set `COOKIE_SECURE=true` and `COOKIE_SAME_SITE=none` in `server/.env` and ensure `CLIENT_URL` lists the exact HTTPS frontend origin(s).
 
 ---
 
@@ -109,78 +114,44 @@ Mongoose Connection Utility (server/config/database.js)
 ```text
 Campus_Connect/
 ├── client/
-│   ├── public/
-│   │   └── favicon.svg
 │   ├── src/
-│   │   ├── assets/
+│   │   ├── __tests__/auth.test.jsx
 │   │   ├── components/
-│   │   │   ├── common/
-│   │   │   │   ├── Badge.jsx
-│   │   │   │   ├── BrandMark.jsx
-│   │   │   │   ├── Button.jsx
-│   │   │   │   ├── CTASection.jsx
-│   │   │   │   ├── Container.jsx
-│   │   │   │   ├── FeatureCard.jsx
-│   │   │   │   ├── LoadingState.jsx
-│   │   │   │   ├── SectionHeading.jsx
-│   │   │   │   └── SystemStatusCard.jsx
-│   │   │   ├── landing/
-│   │   │   │   ├── AboutSection.jsx
-│   │   │   │   ├── FeaturesSection.jsx
-│   │   │   │   ├── HeroSection.jsx
-│   │   │   │   ├── HowItWorksSection.jsx
-│   │   │   │   └── PlatformPreviewSection.jsx
-│   │   │   └── layout/
-│   │   │       ├── Footer.jsx
-│   │   │       └── Navbar.jsx
-│   │   ├── context/
-│   │   ├── hooks/
-│   │   │   └── useApiHealth.js
-│   │   ├── layouts/
-│   │   │   └── MainLayout.jsx
+│   │   │   ├── auth/       (AuthLayout, InputField, PasswordInput, ProtectedRoute, PublicRoute)
+│   │   │   ├── common/     (Badge, BrandMark, Button, CTASection, Container, FeatureCard, LoadingState, SectionHeading, SystemStatusCard)
+│   │   │   ├── landing/    (AboutSection, FeaturesSection, HeroSection, HowItWorksSection, PlatformPreviewSection)
+│   │   │   └── layout/     (Footer, Navbar)
+│   │   ├── context/        (AuthContext.jsx, authContextValue.js)
+│   │   ├── hooks/          (useApiHealth.js, useAuth.js)
+│   │   ├── layouts/        (MainLayout.jsx)
 │   │   ├── pages/
+│   │   │   ├── auth/       (ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage)
+│   │   │   ├── AccountPage.jsx
 │   │   │   ├── LandingPage.jsx
-│   │   │   └── NotFoundPage.jsx
-│   │   ├── routes/
-│   │   │   └── AppRoutes.jsx
-│   │   ├── services/
-│   │   │   └── api.js
-│   │   ├── styles/
-│   │   │   └── index.css
-│   │   ├── utils/
-│   │   │   ├── cn.js
-│   │   │   └── constants.js
-│   │   ├── App.jsx
-│   │   └── main.jsx
+│   │   │   ├── NotFoundPage.jsx
+│   │   │   └── UnauthorizedPage.jsx
+│   │   ├── routes/         (AppRoutes.jsx)
+│   │   ├── services/       (api.js, authService.js)
+│   │   ├── styles/         (index.css)
+│   │   ├── test/           (setup.js)
+│   │   └── utils/          (authValidation.js, cn.js, constants.js)
 │   ├── .env.example
-│   ├── eslint.config.js
-│   ├── index.html
-│   ├── package.json
 │   └── vite.config.js
-│
 ├── server/
-│   ├── config/
-│   │   ├── database.js
-│   │   └── env.js
-│   ├── controllers/
-│   │   └── healthController.js
-│   ├── middleware/
-│   │   ├── errorHandler.js
-│   │   └── notFound.js
-│   ├── models/
-│   ├── routes/
-│   │   ├── healthRoutes.js
-│   │   └── index.js
-│   ├── services/
-│   ├── utils/
-│   │   ├── ApiError.js
-│   │   └── ApiResponse.js
+│   ├── config/             (database.js, env.js)
+│   ├── controllers/        (authController.js, healthController.js)
+│   ├── middleware/         (authenticate.js, authorize.js, csrfProtection.js, errorHandler.js, notFound.js, rateLimiters.js, validateRequest.js)
+│   ├── models/             (PasswordResetToken.js, Session.js, User.js)
+│   ├── routes/             (authRoutes.js, healthRoutes.js, index.js)
+│   ├── scripts/            (seedAdmin.js)
+│   ├── services/           (authService.js, emailService.js)
+│   ├── tests/              (auth.test.js)
+│   ├── utils/              (ApiError.js, ApiResponse.js, passwordUtils.js, tokenUtils.js)
+│   ├── validators/         (authValidators.js)
 │   ├── .env.example
 │   ├── app.js
-│   ├── eslint.config.js
-│   ├── package.json
-│   └── server.js
-│
+│   ├── server.js
+│   └── vitest.config.js
 ├── .env.example
 ├── .gitignore
 ├── README.md
@@ -191,16 +162,13 @@ Campus_Connect/
 
 ## Prerequisites
 
-- **Node.js** v18.11+ (required for built-in `node --watch`) — developed and verified on Node v26.15.0
+- **Node.js** v18.11+ (developed and verified on Node v26.15.0)
 - **npm** v9+
-- **Git**
-- *(Optional for Module 1)* A **MongoDB Atlas** cluster URI or local MongoDB instance. The API starts cleanly and honestly reports `"database": "disconnected"` when `MONGODB_URI` is not yet configured.
+- **MongoDB** (local MongoDB instance or **MongoDB Atlas** URI) — required for authentication flows and backend integration tests.
 
 ---
 
 ## Installation Instructions
-
-Clone the repository and install dependencies for the root, client, and server packages:
 
 ```bash
 git clone https://github.com/rashmi604/Campus_Connect.git
@@ -208,127 +176,100 @@ cd Campus_Connect
 npm run install:all
 ```
 
-Or install each workspace individually:
-
-```bash
-npm install
-npm --prefix client install
-npm --prefix server install
-```
-
-> **Windows PowerShell note:** If script execution policy blocks `npm.ps1`, run `npm.cmd` instead (for example, `npm.cmd run dev`).
+> **Windows PowerShell note:** If script execution policy blocks `npm.ps1`, use `npm.cmd` instead.
 
 ---
 
 ## Environment Setup
 
-Copy the example environment templates into local `.env` files (ignored by Git):
+Copy the templates into local `.env` files (never commit real secrets):
 
 ```bash
-# Backend configuration
 cp server/.env.example server/.env
-
-# Frontend configuration (optional locally — Vite proxy forwards /api to localhost:5000)
-cp client/.env.example client/.env
+cp client/.env.example client/.env   # optional locally (Vite proxies /api to localhost:5000)
 ```
 
 ### `server/.env`
 
-| Variable | Description | Default / Example |
+| Variable | Description | Default |
 | --- | --- | --- |
-| `NODE_ENV` | Runtime environment | `development` |
+| `NODE_ENV` | Runtime environment (`development` / `production` / `test`) | `development` |
 | `PORT` | Express server port | `5000` |
-| `CLIENT_URL` | Allowed CORS origin(s), comma-separated | `http://localhost:5173` |
-| `MONGODB_URI` | MongoDB or MongoDB Atlas connection string | *(empty until configured)* |
-| `JWT_SECRET` | Reserved for upcoming authentication module | *(not yet used in Module 1)* |
-
-### `client/.env`
-
-| Variable | Description | Default / Example |
-| --- | --- | --- |
-| `VITE_API_URL` | Backend API base URL | `http://localhost:5000/api` |
+| `CLIENT_URL` | Allowed CORS origin(s), comma-separated (never `*`) | `http://localhost:5173` |
+| `MONGODB_URI` | MongoDB or MongoDB Atlas connection URI | *(empty until configured)* |
+| `ACCESS_TOKEN_SECRET` | Secret signing key for HS256 access tokens (min 32 chars in prod) | *(ephemeral in dev)* |
+| `ACCESS_TOKEN_TTL` | Access token lifetime | `15m` |
+| `REFRESH_TOKEN_TTL_DAYS` | Refresh session lifetime in days | `7` |
+| `REFRESH_COOKIE_NAME` | HTTP-only refresh cookie name | `cc_refresh_token` |
+| `COOKIE_SECURE` | Send cookie over HTTPS only (`true` in production) | `false` in dev / `true` in prod |
+| `COOKIE_SAME_SITE` | Cookie SameSite policy (`lax` / `strict` / `none`) | `lax` |
+| `BCRYPT_SALT_ROUNDS` | Bcrypt cost factor (4–15) | `12` |
+| `PASSWORD_RESET_EXPIRY_MINUTES` | Reset link TTL in minutes | `15` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Optional SMTP settings (dev logs reset URL if unset) | *(optional)* |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used only by `seed:admin` script | *(empty)* |
 
 ---
 
-## Development Commands
+## Initial Admin Provisioning
 
-### From Repository Root
+Public registration always assigns the `student` role and rejects attempts to supply `role` or `accountStatus`. To provision the initial administrator account securely:
+
+1. Configure `MONGODB_URI`, `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in `server/.env`.
+2. Run:
+   ```bash
+   npm --prefix server run seed:admin
+   ```
+The script checks for duplicates, refuses to promote existing non-admin users, hashes the password, and never logs credentials.
+
+---
+
+## Development & Test Commands
 
 | Command | Description |
 | --- | --- |
-| `npm run install:all` | Install dependencies for root, `client`, and `server` |
-| `npm run dev` | Start Express backend and Vite frontend concurrently |
-| `npm run dev:client` | Start only the frontend dev server |
-| `npm run dev:server` | Start only the backend dev server (with `--watch`) |
-| `npm run start:server` | Start the backend without watch mode |
-| `npm run build` | Build the frontend for production into `client/dist` |
-| `npm run lint` | Run ESLint across both `client` and `server` |
+| `npm run install:all` | Install root, client, and server dependencies |
+| `npm run dev` | Run backend (`localhost:5000`) and frontend (`localhost:5173`) concurrently |
+| `npm run dev:client` | Run only the frontend |
+| `npm run dev:server` | Run only the backend (`node --watch`) |
+| `npm run start:server` | Run backend without watch mode |
+| `npm run build` | Production build (`client/dist`) |
+| `npm run lint` | Run ESLint across `client` and `server` |
+| `npm run test` | Run backend integration tests + frontend Vitest tests |
+| `npm --prefix server run seed:admin` | Provision the initial administrator account |
 
-### Independent Package Execution
-
-```bash
-# Frontend only
-cd client && npm run dev
-
-# Backend only
-cd server && npm run dev
-```
+Backend tests connect to `TEST_MONGODB_URI` if provided, or create a unique disposable database (`campusconnect_auth_test_<hex>`) on `mongodb://127.0.0.1:27017` and drop only that test database in `afterAll`.
 
 ---
 
-## API Health Endpoint
+## API Endpoints
 
-**Endpoint:** `GET /api/health`
-
-Reports the real runtime status of the Express API and Mongoose database connection.
-
-### Example Response (when `MONGODB_URI` is not yet configured)
-
-```json
-{
-  "success": true,
-  "message": "CampusConnect API is running",
-  "service": "CampusConnect API",
-  "status": "degraded",
-  "server": "online",
-  "database": "disconnected",
-  "databaseConfigured": false,
-  "environment": "development",
-  "uptime": 2.6,
-  "timestamp": "2026-12-23T04:18:31.749Z"
-}
-```
-
-When MongoDB connects successfully, `status` reports `"ok"` and `database` reports `"connected"`.
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/` | Public | API welcome message |
+| `GET` | `/api/health` | Public | Live server & MongoDB connection status |
+| `POST` | `/api/auth/register` | Public + Origin | Register a `student` account, start session, set refresh cookie |
+| `POST` | `/api/auth/login` | Public + Origin | Authenticate active user, start session, set refresh cookie |
+| `POST` | `/api/auth/refresh` | Refresh cookie + Origin | Atomically rotate refresh token and issue new access token |
+| `POST` | `/api/auth/logout` | Refresh cookie + Origin | Revoke current session and clear refresh cookie |
+| `POST` | `/api/auth/logout-all` | Bearer JWT + Origin | Revoke all active sessions for the current user |
+| `GET` | `/api/auth/me` | Bearer JWT | Return safe current user profile |
+| `POST` | `/api/auth/forgot-password` | Public + Origin | Generate hashed reset token and send email (generic response) |
+| `POST` | `/api/auth/reset-password/:token` | Public + Origin | Verify token, update password, revoke all active sessions |
 
 ---
 
 ## Current Development Status
 
-**Module 1 — Project Initialization, Architecture & UI Foundation**
-
-- [x] Git repository initialized and connected to `origin/main`
-- [x] React + Vite + Tailwind CSS v4 frontend initialized
-- [x] Express 5 + Mongoose 9 backend initialized
-- [x] MongoDB Atlas-compatible connection utility implemented
-- [x] Environment templates and `.gitignore` configured
-- [x] Design system tokens and reusable UI components established
-- [x] Responsive SaaS landing page implemented
-- [x] Frontend-backend Axios health check integrated with live state handling
-- [x] Root `concurrently` scripts and README documentation completed
-- [x] ESLint checks and production frontend build verified
+- [x] **Module 1:** Project Initialization, Architecture & UI Foundation (9 commits)
+- [x] **Module 2:** Secure Authentication & Role-Based Authorization (10 commits)
 
 ---
 
 ## Planned Modules
 
-1. **Module 1 (Complete):** Project Initialization, Architecture & UI Foundation
-2. **Module 2 (Planned):** Authentication, User Models & Role-Based Access (Student, Organizer, Admin)
-3. **Module 3 (Planned):** Event & Opportunity Management (CRUD, Discovery, Search & Filtering)
-4. **Module 4 (Planned):** Registrations, Activity Dashboards & Participation Workflows
-5. **Module 5 (Planned):** Community Features, Notifications, Admin Oversight & Deployment
-
-*(No live deployment URL is configured yet.)*
+3. **Module 3 (Planned):** Student, Organizer & Admin Dashboards
+4. **Module 4 (Planned):** Event & Opportunity Management (CRUD, Discovery, Search & Filtering)
+5. **Module 5 (Planned):** Registrations, QR Attendance, Notifications & Deployment
 
 ---
 
