@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowRight, LogOut, Menu, User, X } from 'lucide-react';
 import { BrandMark } from '../common/BrandMark';
 import { Button } from '../common/Button';
 import { Container } from '../common/Container';
+import { useAuth } from '../../hooks/useAuth';
 import { NAV_ITEMS } from '../../utils/constants';
 import { cn } from '../../utils/cn';
 
@@ -12,7 +13,10 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated, isLoading, logout } = useAuth();
   const isHomeRoute = location.pathname === '/';
 
   useEffect(() => {
@@ -59,6 +63,17 @@ export function Navbar() {
 
   const resolveHref = (hash) => (isHomeRoute ? hash : `/${hash}`);
 
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      setMobileOpen(false);
+      navigate('/');
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
   return (
     <header
       className={cn(
@@ -99,14 +114,37 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
-            <Button
-              href={resolveHref('#get-started')}
-              size="sm"
-              iconRight={ArrowRight}
-            >
-              Get Started
-            </Button>
+          <div className="hidden items-center gap-2.5 md:flex">
+            {isLoading ? (
+              <div className="flex items-center gap-2" aria-hidden="true">
+                <div className="h-9 w-16 animate-pulse rounded-lg bg-slate-100" />
+                <div className="h-9 w-28 animate-pulse rounded-lg bg-slate-100" />
+              </div>
+            ) : isAuthenticated ? (
+              <>
+                <Button to="/account" variant="secondary" size="sm" iconLeft={User}>
+                  My Account
+                </Button>
+                <Button
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  variant="ghost"
+                  size="sm"
+                  iconLeft={LogOut}
+                >
+                  {isLoggingOut ? 'Signing out...' : 'Logout'}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button to="/login" variant="ghost" size="sm">
+                  Login
+                </Button>
+                <Button to="/register" size="sm" iconRight={ArrowRight}>
+                  Get Started
+                </Button>
+              </>
+            )}
           </div>
 
           <button
@@ -154,15 +192,50 @@ export function Navbar() {
                   );
                 })}
               </div>
-              <div className="mt-4 border-t border-slate-100 pt-4">
-                <Button
-                  href={resolveHref('#get-started')}
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full"
-                  iconRight={ArrowRight}
-                >
-                  Get Started
-                </Button>
+              <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4">
+                {isLoading ? (
+                  <div className="h-10 w-full animate-pulse rounded-xl bg-slate-100" aria-hidden="true" />
+                ) : isAuthenticated ? (
+                  <>
+                    <Button
+                      to="/account"
+                      onClick={() => setMobileOpen(false)}
+                      variant="secondary"
+                      className="w-full"
+                      iconLeft={User}
+                    >
+                      My Account
+                    </Button>
+                    <Button
+                      onClick={handleLogout}
+                      disabled={isLoggingOut}
+                      variant="ghost"
+                      className="w-full"
+                      iconLeft={LogOut}
+                    >
+                      {isLoggingOut ? 'Signing out...' : 'Logout'}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      to="/login"
+                      onClick={() => setMobileOpen(false)}
+                      variant="secondary"
+                      className="w-full"
+                    >
+                      Login
+                    </Button>
+                    <Button
+                      to="/register"
+                      onClick={() => setMobileOpen(false)}
+                      className="w-full"
+                      iconRight={ArrowRight}
+                    >
+                      Get Started
+                    </Button>
+                  </>
+                )}
               </div>
             </Container>
           </motion.nav>
