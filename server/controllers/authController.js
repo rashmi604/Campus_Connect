@@ -2,6 +2,8 @@ import { env } from '../config/env.js';
 import {
   loginUser,
   registerStudent,
+  requestPasswordReset,
+  resetPasswordWithToken,
   revokeAllUserSessions,
   revokeSessionByRefreshToken,
   rotateRefreshSession,
@@ -100,5 +102,26 @@ export const getCurrentUser = (req, res) => {
     statusCode: 200,
     message: 'Authenticated user retrieved.',
     user: req.user,
+  });
+};
+
+export const forgotPassword = async (req, res) => {
+  await requestPasswordReset(req.body.email);
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message:
+      'If an active account matches that email address, password reset instructions have been sent.',
+  });
+};
+
+export const resetPassword = async (req, res) => {
+  const token = req.validated?.params?.token || req.params.token;
+  await resetPasswordWithToken(token, req.body.password);
+  res.clearCookie(env.refreshCookieName, getClearRefreshCookieOptions());
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Password has been reset successfully. Please log in with your new password.',
   });
 };

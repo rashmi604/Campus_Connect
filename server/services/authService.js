@@ -1,9 +1,12 @@
-import { User } from '../models/User.js';
+import { PasswordResetToken } from '../models/PasswordResetToken.js';
 import { Session } from '../models/Session.js';
+import { User } from '../models/User.js';
+import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 import { comparePassword, hashPassword } from '../utils/passwordUtils.js';
 import {
   formatRefreshToken,
+  generatePasswordResetToken,
   generateRefreshSecret,
   getRefreshExpiryDate,
   hashOpaqueToken,
@@ -11,6 +14,7 @@ import {
   safeCompareHash,
   signAccessToken,
 } from '../utils/tokenUtils.js';
+import { sendPasswordResetEmail } from './emailService.js';
 
 // Precomputed valid bcrypt hash used to equalize timing when a user email does not exist.
 const DUMMY_PASSWORD_HASH = '$2b$12$C6UzMDM.H6dfI/f/IKcEeO7eL5wY7nX4rH7R1eG7M4t3sP9v8kQ9u';
@@ -235,4 +239,76 @@ export const revokeAllUserSessions = async (userId) => {
     { $set: { revokedAt: new Date() } },
   );
   return result.modifiedCount;
+};
+
+export const requestPasswordReset = async (email) => {
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail });
+
+  if (!user || user.accountStatus !== 'active') {
+    return { dispatched: false };
+  }
+
+  const now = new Date();
+  await PasswordResetToken.updateMany(
+    { userId: user._id, usedAt: null },
+    { $set: { usedAt: now } },
+  );
+
+  const { rawToken, tokenHash, expiresAt } = generatePasswordResetToken();
+  await PasswordResetToken.create({
+    userId: user._id,
+    tokenHash,
+    expiresAt,
+  });
+
+  const resetUrl = `${env.clientUrl}/reset-password/${rawToken}`;
+  await sendPasswordResetEmail({
+    to: user.email,
+    fullName: user.fullName,
+    resetUrl,
+  });
+
+  return { dispatched: true };
+};
+
+export const resetPasswordWithToken = async (rawToken, newPassword) => {
+  const tokenHash = hashOpaqueToken(rawToken);
+  const now = new Date();
+
+  const resetRecord = await PasswordResetToken.findOneAndUpdate(
+    {
+      tokenHash,
+      usedAt: null,
+      expiresAt: { $gt: now },
+    },
+    { $set: { usedAt: now } },
+    { returnDocument: 'after' },
+  );
+
+  if (!resetRecord) {
+    throw new ApiError(400, 'This password reset link is invalid or has expired.');
+  }
+
+  const user = await User.findById(resetRecord.userId).select('+passwordHash');
+  if (!user) {
+    throw new ApiError(400, 'Unable to reset password for this account.');
+  }
+
+  if (user.accountStatus !== 'active') {
+    throw new ApiError(403, 'Your account is currently suspended. Please contact an administrator.');
+  }
+
+  user.passwordHash = await hashPassword(newPassword);
+  user.passwordChangedAt = now;
+  await user.save();
+
+  await PasswordResetToken.updateMany(
+    { userId: user._id, usedAt: null },
+    { $set: { usedAt: now } },
+  );
+
+  await revokeAllUserSessions(user._id);
+
+  return { user: user.toSafeObject() };
 };
