@@ -15,6 +15,17 @@ export const errorHandler = (err, _req, res, _next) => {
   } else if (err.name === 'CastError') {
     statusCode = 400;
     message = `Invalid ${err.path}: ${err.value}`;
+  } else if (err.name === 'MulterError') {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      statusCode = 413;
+      message = 'Profile image must be 5 MB or smaller.';
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      statusCode = 400;
+      message = 'Upload a single image using the "avatar" field.';
+    } else {
+      statusCode = 400;
+      message = err.message || 'Invalid file upload.';
+    }
   } else if (err.code === 11000) {
     statusCode = 409;
     message = 'A record with that unique value already exists.';

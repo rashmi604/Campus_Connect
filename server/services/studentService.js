@@ -1,6 +1,7 @@
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
+import { deleteProfileAvatar, uploadProfileAvatar } from './profileImageService.js';
 
 const buildProfilePayload = (user) => {
   const safeUser = user.toSafeObject();
@@ -89,4 +90,44 @@ export const getStudentDashboard = async (userId) => {
       profileUpdatedAt: safeUser.profileUpdatedAt,
     },
   };
+};
+
+export const updateStudentAvatar = async (userId, fileBuffer) => {
+  const user = await User.findById(userId).select('+profileImagePublicId');
+  if (!user) {
+    throw new ApiError(404, 'Student profile not found.');
+  }
+
+  const previousPublicId = user.profileImagePublicId;
+  const uploaded = await uploadProfileAvatar(fileBuffer, user._id.toString());
+
+  user.profileImage = uploaded.url;
+  user.profileImagePublicId = uploaded.publicId;
+  user.profileUpdatedAt = new Date();
+  await user.save();
+
+  if (previousPublicId && previousPublicId !== uploaded.publicId) {
+    await deleteProfileAvatar(previousPublicId);
+  }
+
+  return buildProfilePayload(user);
+};
+
+export const removeStudentAvatar = async (userId) => {
+  const user = await User.findById(userId).select('+profileImagePublicId');
+  if (!user) {
+    throw new ApiError(404, 'Student profile not found.');
+  }
+
+  const previousPublicId = user.profileImagePublicId;
+  if (previousPublicId) {
+    await deleteProfileAvatar(previousPublicId);
+  }
+
+  user.profileImage = null;
+  user.profileImagePublicId = null;
+  user.profileUpdatedAt = new Date();
+  await user.save();
+
+  return buildProfilePayload(user);
 };

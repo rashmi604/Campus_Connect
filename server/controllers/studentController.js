@@ -1,6 +1,8 @@
 import {
   getStudentDashboard,
   getStudentProfile,
+  removeStudentAvatar,
+  updateStudentAvatar,
   updateStudentProfile,
 } from '../services/studentService.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
@@ -28,6 +30,24 @@ export const getDashboard = async (req, res) => {
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Student dashboard overview retrieved successfully.',
+    ...data,
+  });
+};
+
+export const uploadAvatar = async (req, res) => {
+  const data = await updateStudentAvatar(req.user.id, req.avatarFile.buffer);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Profile picture updated successfully.',
+    ...data,
+  });
+};
+
+export const deleteAvatar = async (req, res) => {
+  const data = await removeStudentAvatar(req.user.id);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Profile picture removed successfully.',
     ...data,
   });
 };

@@ -79,6 +79,10 @@ const smtpUser = process.env.SMTP_USER?.trim() || '';
 const smtpPassword = process.env.SMTP_PASSWORD || '';
 const emailFrom = process.env.EMAIL_FROM?.trim() || 'CampusConnect <no-reply@campusconnect.local>';
 
+const cloudinaryCloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim() || '';
+const cloudinaryApiKey = process.env.CLOUDINARY_API_KEY?.trim() || '';
+const cloudinaryApiSecret = process.env.CLOUDINARY_API_SECRET?.trim() || '';
+
 export const env = {
   nodeEnv,
   isProduction,
@@ -111,6 +115,12 @@ export const env = {
     password: smtpPassword,
     from: emailFrom,
     configured: Boolean(smtpHost && smtpUser && smtpPassword),
+  },
+  cloudinary: {
+    cloudName: cloudinaryCloudName,
+    apiKey: cloudinaryApiKey,
+    apiSecret: cloudinaryApiSecret,
+    configured: Boolean(cloudinaryCloudName && cloudinaryApiKey && cloudinaryApiSecret),
   },
   admin: {
     name: process.env.ADMIN_NAME?.trim() || '',
