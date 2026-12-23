@@ -13,7 +13,41 @@ export const YEAR_OF_STUDY_OPTIONS = Object.freeze([
   'Not Applicable',
 ]);
 
+export const MAX_BIO_LENGTH = 300;
+export const MAX_PROFILE_TAGS = 15;
+export const MAX_TAG_LENGTH = 40;
+
 const BCRYPT_HASH_PATTERN = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
+
+export const normalizeTagList = (values) => {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+  const seen = new Set();
+  const result = [];
+  for (const item of values) {
+    if (typeof item !== 'string') continue;
+    const cleaned = item.trim().replace(/\s+/g, ' ');
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+  }
+  return result;
+};
+
+const isValidOptionalHttpsUrl = (value) => {
+  if (!value) {
+    return true;
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && Boolean(parsed.hostname) && parsed.hostname.includes('.');
+  } catch {
+    return false;
+  }
+};
 
 const resolveSaltRounds = () => {
   const parsed = Number.parseInt(process.env.BCRYPT_SALT_ROUNDS || '12', 10);
@@ -80,6 +114,82 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
+    profileImagePublicId: {
+      type: String,
+      trim: true,
+      default: null,
+      select: false,
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: [MAX_BIO_LENGTH, `Bio cannot exceed ${MAX_BIO_LENGTH} characters`],
+      default: '',
+    },
+    skills: {
+      type: [String],
+      default: [],
+      set: normalizeTagList,
+      validate: [
+        {
+          validator: (arr) => Array.isArray(arr) && arr.length <= MAX_PROFILE_TAGS,
+          message: `You can add up to ${MAX_PROFILE_TAGS} unique skills`,
+        },
+        {
+          validator: (arr) => arr.every((tag) => tag.length >= 1 && tag.length <= MAX_TAG_LENGTH),
+          message: `Each skill must be between 1 and ${MAX_TAG_LENGTH} characters`,
+        },
+      ],
+    },
+    interests: {
+      type: [String],
+      default: [],
+      set: normalizeTagList,
+      validate: [
+        {
+          validator: (arr) => Array.isArray(arr) && arr.length <= MAX_PROFILE_TAGS,
+          message: `You can add up to ${MAX_PROFILE_TAGS} unique interests`,
+        },
+        {
+          validator: (arr) => arr.every((tag) => tag.length >= 1 && tag.length <= MAX_TAG_LENGTH),
+          message: `Each interest must be between 1 and ${MAX_TAG_LENGTH} characters`,
+        },
+      ],
+    },
+    linkedinUrl: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'LinkedIn URL cannot exceed 300 characters'],
+      default: '',
+      validate: {
+        validator: isValidOptionalHttpsUrl,
+        message: 'LinkedIn URL must be a valid HTTPS URL',
+      },
+    },
+    githubUrl: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'GitHub URL cannot exceed 300 characters'],
+      default: '',
+      validate: {
+        validator: isValidOptionalHttpsUrl,
+        message: 'GitHub URL must be a valid HTTPS URL',
+      },
+    },
+    portfolioUrl: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'Portfolio URL cannot exceed 300 characters'],
+      default: '',
+      validate: {
+        validator: isValidOptionalHttpsUrl,
+        message: 'Portfolio URL must be a valid HTTPS URL',
+      },
+    },
+    profileUpdatedAt: {
+      type: Date,
+      default: null,
+    },
     accountStatus: {
       type: String,
       enum: {
@@ -99,6 +209,7 @@ const userSchema = new mongoose.Schema(
     toJSON: {
       transform(_doc, ret) {
         delete ret.passwordHash;
+        delete ret.profileImagePublicId;
         delete ret.__v;
         return ret;
       },
@@ -106,6 +217,7 @@ const userSchema = new mongoose.Schema(
     toObject: {
       transform(_doc, ret) {
         delete ret.passwordHash;
+        delete ret.profileImagePublicId;
         delete ret.__v;
         return ret;
       },
@@ -145,7 +257,14 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     course: this.course,
     yearOfStudy: this.yearOfStudy,
     profileImage: this.profileImage,
+    bio: this.bio || '',
+    skills: Array.isArray(this.skills) ? this.skills : [],
+    interests: Array.isArray(this.interests) ? this.interests : [],
+    linkedinUrl: this.linkedinUrl || '',
+    githubUrl: this.githubUrl || '',
+    portfolioUrl: this.portfolioUrl || '',
     accountStatus: this.accountStatus,
+    profileUpdatedAt: this.profileUpdatedAt || null,
     passwordChangedAt: this.passwordChangedAt,
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
