@@ -4,6 +4,7 @@ import { HowItWorksSection } from '../components/landing/HowItWorksSection';
 import { PlatformPreviewSection } from '../components/landing/PlatformPreviewSection';
 import { AboutSection } from '../components/landing/AboutSection';
 import { CTASection } from '../components/common/CTASection';
+import { SystemStatusCard } from '../components/common/SystemStatusCard';
 
 export function LandingPage() {
   return (
@@ -12,7 +13,7 @@ export function LandingPage() {
       <FeaturesSection />
       <HowItWorksSection />
       <PlatformPreviewSection />
-      <AboutSection />
+      <AboutSection statusSlot={<SystemStatusCard />} />
       <CTASection />
     </>
   );
