@@ -17,6 +17,7 @@ import {
   cancelRegistrationHandler,
   registerForEventHandler,
 } from '../controllers/registrationController.js';
+import attendanceRoutes from './attendanceRoutes.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { authorize } from '../middleware/authorize.js';
 import { verifyRequestOrigin } from '../middleware/csrfProtection.js';
@@ -154,5 +155,8 @@ router.delete(
   validateRequest(eventIdParamSchema, 'params'),
   cancelRegistrationHandler,
 );
+
+// Organizer attendance & CSV export routes
+router.use('/:eventId', attendanceRoutes);
 
 export default router;
