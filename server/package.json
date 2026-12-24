@@ -7,6 +7,7 @@
     "dev": "node --watch server.js",
     "start": "node server.js",
     "seed:admin": "node scripts/seedAdmin.js",
+    "seed:organizer": "node scripts/seedOrganizer.js",
     "lint": "eslint .",
     "test": "vitest run"
   },

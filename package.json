@@ -16,7 +16,9 @@
     "start:server": "npm --prefix server start",
     "build": "npm --prefix client run build",
     "lint": "npm --prefix client run lint && npm --prefix server run lint",
-    "test": "npm --prefix server run test && npm --prefix client run test"
+    "test": "npm --prefix server run test && npm --prefix client run test",
+    "seed:admin": "npm --prefix server run seed:admin",
+    "seed:organizer": "npm --prefix server run seed:organizer"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

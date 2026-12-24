@@ -69,6 +69,19 @@ const resolveAccessTokenSecret = () => {
   return crypto.randomBytes(48).toString('hex');
 };
 
+const resolveTicketSecret = (accessTokenSecret) => {
+  const configured = process.env.TICKET_SIGNING_SECRET?.trim() || '';
+  if (configured) {
+    if (isProduction && configured.length < 32) {
+      throw new Error('TICKET_SIGNING_SECRET must be at least 32 characters in production.');
+    }
+    return configured;
+  }
+  return crypto.createHmac('sha256', accessTokenSecret).update('campusconnect-ticket-v1').digest('hex');
+};
+
+const accessTokenSecret = resolveAccessTokenSecret();
+
 const cookieSameSite = parseSameSite(process.env.COOKIE_SAME_SITE, 'lax');
 const cookieSecureRaw = parseBoolean(process.env.COOKIE_SECURE, isProduction);
 const cookieSecure = cookieSameSite === 'none' ? true : cookieSecureRaw;
@@ -91,7 +104,8 @@ export const env = {
   clientUrl: corsOrigins[0] || 'http://localhost:5173',
   corsOrigins,
   mongoUri: process.env.MONGODB_URI?.trim() || '',
-  accessTokenSecret: resolveAccessTokenSecret(),
+  accessTokenSecret,
+  ticketSigningSecret: resolveTicketSecret(accessTokenSecret),
   accessTokenTtl: process.env.ACCESS_TOKEN_TTL?.trim() || '15m',
   refreshTokenTtlDays: parsePositiveInt(process.env.REFRESH_TOKEN_TTL_DAYS, 7, {
     min: 1,
@@ -126,5 +140,10 @@ export const env = {
     name: process.env.ADMIN_NAME?.trim() || '',
     email: process.env.ADMIN_EMAIL?.trim().toLowerCase() || '',
     password: process.env.ADMIN_PASSWORD || '',
+  },
+  organizer: {
+    name: process.env.ORGANIZER_NAME?.trim() || '',
+    email: process.env.ORGANIZER_EMAIL?.trim().toLowerCase() || '',
+    password: process.env.ORGANIZER_PASSWORD || '',
   },
 };
