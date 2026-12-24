@@ -13,10 +13,15 @@ import {
   updateEventHandler,
   uploadBannerHandler,
 } from '../controllers/eventController.js';
+import {
+  cancelRegistrationHandler,
+  registerForEventHandler,
+} from '../controllers/registrationController.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { authorize } from '../middleware/authorize.js';
 import { verifyRequestOrigin } from '../middleware/csrfProtection.js';
 import { optionalAuthenticate } from '../middleware/optionalAuthenticate.js';
+import { registrationRateLimiter } from '../middleware/rateLimiters.js';
 import { uploadBannerMiddleware } from '../middleware/uploadMiddleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import {
@@ -127,6 +132,27 @@ router.delete(
   authorize('organizer', 'admin'),
   validateRequest(eventIdParamSchema, 'params'),
   deleteEventHandler,
+);
+
+// Student event registration routes
+router.post(
+  '/:eventId/register',
+  verifyRequestOrigin,
+  registrationRateLimiter,
+  authenticate,
+  authorize('student'),
+  validateRequest(eventIdParamSchema, 'params'),
+  registerForEventHandler,
+);
+
+router.delete(
+  '/:eventId/register',
+  verifyRequestOrigin,
+  registrationRateLimiter,
+  authenticate,
+  authorize('student'),
+  validateRequest(eventIdParamSchema, 'params'),
+  cancelRegistrationHandler,
 );
 
 export default router;
