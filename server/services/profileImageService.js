@@ -53,7 +53,7 @@ export const uploadProfileAvatar = (buffer, userId) => {
   });
 };
 
-export const deleteProfileAvatar = async (publicId) => {
+export const deleteCloudinaryAsset = async (publicId) => {
   if (!publicId || !env.cloudinary.configured) {
     return { deleted: false };
   }
@@ -70,3 +70,5 @@ export const deleteProfileAvatar = async (publicId) => {
     return { deleted: false };
   }
 };
+
+export const deleteProfileAvatar = (publicId) => deleteCloudinaryAsset(publicId);
