@@ -4,6 +4,7 @@ import { Registration } from '../models/Registration.js';
 import { ApiError } from '../utils/ApiError.js';
 import { emitLifecycleEvent, LIFECYCLE_EVENTS } from '../utils/eventLifecycleHooks.js';
 import { generateUniqueEventSlug } from '../utils/slugUtils.js';
+import { deleteCloudinaryAsset, uploadEventBanner } from './profileImageService.js';
 
 const OBJECT_ID_PATTERN = /^[a-fA-F0-9]{24}$/;
 
@@ -577,4 +578,51 @@ export const deleteDraftEvent = async (eventId, user) => {
   const bannerPublicId = event.bannerImagePublicId;
   await Event.deleteOne({ _id: event._id });
   return { deletedEventId: event._id.toString(), bannerPublicId };
+};
+
+export const updateEventBanner = async (eventId, user, fileBuffer) => {
+  const event = await Event.findById(eventId).select('+bannerImagePublicId');
+  if (!event) {
+    throw new ApiError(404, 'Event not found.');
+  }
+
+  assertOrganizerOrAdminOwnership(event, user);
+
+  if (event.status === 'Cancelled' || event.status === 'Completed') {
+    throw new ApiError(400, `Cannot change the banner of a ${event.status} event.`);
+  }
+
+  const previousPublicId = event.bannerImagePublicId;
+  const uploaded = await uploadEventBanner(fileBuffer, event._id.toString());
+
+  event.bannerImage = uploaded.url;
+  event.bannerImagePublicId = uploaded.publicId;
+  await event.save();
+
+  if (previousPublicId && previousPublicId !== uploaded.publicId) {
+    await deleteCloudinaryAsset(previousPublicId);
+  }
+
+  await event.populate('organizer', 'fullName college');
+  return formatPublicEvent(event, { includeOrganizerPrivate: true });
+};
+
+export const removeEventBanner = async (eventId, user) => {
+  const event = await Event.findById(eventId).select('+bannerImagePublicId');
+  if (!event) {
+    throw new ApiError(404, 'Event not found.');
+  }
+
+  assertOrganizerOrAdminOwnership(event, user);
+
+  const previousPublicId = event.bannerImagePublicId;
+  if (previousPublicId) {
+    await deleteCloudinaryAsset(previousPublicId);
+  }
+
+  event.bannerImage = null;
+  event.bannerImagePublicId = null;
+  await event.save();
+  await event.populate('organizer', 'fullName college');
+  return formatPublicEvent(event, { includeOrganizerPrivate: true });
 };

@@ -53,6 +53,36 @@ export const uploadProfileAvatar = (buffer, userId) => {
   });
 };
 
+export const uploadEventBanner = (buffer, eventId) => {
+  ensureCloudinaryConfigured();
+
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'campusconnect/event-banners',
+        public_id: `event_${eventId}_${Date.now()}`,
+        resource_type: 'image',
+        overwrite: true,
+        transformation: [
+          { width: 1200, height: 630, crop: 'fill', gravity: 'auto' },
+          { quality: 'auto', fetch_format: 'auto' },
+        ],
+      },
+      (error, result) => {
+        if (error || !result?.secure_url || !result?.public_id) {
+          return reject(new ApiError(502, 'Failed to upload event banner. Please try again.'));
+        }
+        return resolve({
+          url: result.secure_url,
+          publicId: result.public_id,
+        });
+      },
+    );
+
+    uploadStream.end(buffer);
+  });
+};
+
 export const deleteCloudinaryAsset = async (publicId) => {
   if (!publicId || !env.cloudinary.configured) {
     return { deleted: false };

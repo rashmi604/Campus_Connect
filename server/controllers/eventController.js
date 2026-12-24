@@ -7,8 +7,10 @@ import {
   listOrganizerEvents,
   listPublicEvents,
   publishEvent,
+  removeEventBanner,
   unpublishEvent,
   updateEvent,
+  updateEventBanner,
 } from '../services/eventService.js';
 import { deleteCloudinaryAsset } from '../services/profileImageService.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
@@ -111,5 +113,25 @@ export const deleteEventHandler = async (req, res) => {
     statusCode: 200,
     message: 'Draft event deleted successfully.',
     deletedEventId,
+  });
+};
+
+export const uploadBannerHandler = async (req, res) => {
+  const eventId = req.validated?.params?.eventId || req.params.eventId;
+  const event = await updateEventBanner(eventId, req.user, req.bannerFile.buffer);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Event banner uploaded successfully.',
+    event,
+  });
+};
+
+export const deleteBannerHandler = async (req, res) => {
+  const eventId = req.validated?.params?.eventId || req.params.eventId;
+  const event = await removeEventBanner(eventId, req.user);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Event banner removed successfully.',
+    event,
   });
 };

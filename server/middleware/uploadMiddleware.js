@@ -33,55 +33,67 @@ export const detectImageMimeFromBytes = (buffer) => {
   return null;
 };
 
-const avatarMulter = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: MAX_AVATAR_BYTES,
-    files: 1,
-  },
-  fileFilter: (_req, file, cb) => {
-    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
-      return cb(new ApiError(400, 'Only JPEG, PNG, and WebP images are allowed.'));
-    }
-    return cb(null, true);
-  },
-}).single('avatar');
+const createImageUploadMiddleware = ({ fieldName, reqKey }) => {
+  const uploader = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: MAX_AVATAR_BYTES,
+      files: 1,
+    },
+    fileFilter: (_req, file, cb) => {
+      if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+        return cb(new ApiError(400, 'Only JPEG, PNG, and WebP images are allowed.'));
+      }
+      return cb(null, true);
+    },
+  }).single(fieldName);
 
-export const uploadAvatarMiddleware = (req, res, next) => {
-  avatarMulter(req, res, (err) => {
-    if (err) {
-      return next(err);
-    }
+  return (req, res, next) => {
+    uploader(req, res, (err) => {
+      if (err) {
+        return next(err);
+      }
 
-    if (!req.file) {
-      return next(new ApiError(400, 'Please select an image file to upload.'));
-    }
+      if (!req.file) {
+        return next(new ApiError(400, 'Please select an image file to upload.'));
+      }
 
-    const detectedMime = detectImageMimeFromBytes(req.file.buffer);
-    if (!detectedMime || !ALLOWED_MIME_TYPES.has(detectedMime)) {
-      return next(
-        new ApiError(
-          400,
-          'Invalid image file content. Upload a genuine JPEG, PNG, or WebP image.',
-        ),
-      );
-    }
+      const detectedMime = detectImageMimeFromBytes(req.file.buffer);
+      if (!detectedMime || !ALLOWED_MIME_TYPES.has(detectedMime)) {
+        return next(
+          new ApiError(
+            400,
+            'Invalid image file content. Upload a genuine JPEG, PNG, or WebP image.',
+          ),
+        );
+      }
 
-    if (detectedMime !== req.file.mimetype) {
-      return next(
-        new ApiError(
-          400,
-          'File content does not match the declared image format.',
-        ),
-      );
-    }
+      if (detectedMime !== req.file.mimetype) {
+        return next(
+          new ApiError(
+            400,
+            'File content does not match the declared image format.',
+          ),
+        );
+      }
 
-    req.avatarFile = {
-      buffer: req.file.buffer,
-      mimeType: detectedMime,
-      size: req.file.size,
-    };
+      req[reqKey] = {
+        buffer: req.file.buffer,
+        mimeType: detectedMime,
+        size: req.file.size,
+      };
 
-    return next();
-  });
+      return next();
+    });
+  };
 };
+
+export const uploadAvatarMiddleware = createImageUploadMiddleware({
+  fieldName: 'avatar',
+  reqKey: 'avatarFile',
+});
+
+export const uploadBannerMiddleware = createImageUploadMiddleware({
+  fieldName: 'banner',
+  reqKey: 'bannerFile',
+});

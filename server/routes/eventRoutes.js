@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   cancelEventHandler,
   createEventHandler,
+  deleteBannerHandler,
   deleteEventHandler,
   getEventDetailsHandler,
   getOrganizerDashboardHandler,
@@ -10,11 +11,13 @@ import {
   publishEventHandler,
   unpublishEventHandler,
   updateEventHandler,
+  uploadBannerHandler,
 } from '../controllers/eventController.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { authorize } from '../middleware/authorize.js';
 import { verifyRequestOrigin } from '../middleware/csrfProtection.js';
 import { optionalAuthenticate } from '../middleware/optionalAuthenticate.js';
+import { uploadBannerMiddleware } from '../middleware/uploadMiddleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import {
   cancelEventSchema,
@@ -96,6 +99,25 @@ router.patch(
   validateRequest(eventIdParamSchema, 'params'),
   validateRequest(cancelEventSchema),
   cancelEventHandler,
+);
+
+router.post(
+  '/:eventId/banner',
+  verifyRequestOrigin,
+  authenticate,
+  authorize('organizer', 'admin'),
+  validateRequest(eventIdParamSchema, 'params'),
+  uploadBannerMiddleware,
+  uploadBannerHandler,
+);
+
+router.delete(
+  '/:eventId/banner',
+  verifyRequestOrigin,
+  authenticate,
+  authorize('organizer', 'admin'),
+  validateRequest(eventIdParamSchema, 'params'),
+  deleteBannerHandler,
 );
 
 router.delete(
