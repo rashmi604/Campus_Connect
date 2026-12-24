@@ -3,8 +3,8 @@ import { useAuth } from '../../hooks/useAuth';
 import { Container } from '../common/Container';
 import { LoadingState } from '../common/LoadingState';
 
-export function PublicRoute({ children, redirectTo = '/account' }) {
-  const { isAuthenticated, isLoading } = useAuth();
+export function PublicRoute({ children, redirectTo = null }) {
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   if (isLoading) {
     return (
@@ -20,7 +20,8 @@ export function PublicRoute({ children, redirectTo = '/account' }) {
   }
 
   if (isAuthenticated) {
-    return <Navigate to={redirectTo} replace />;
+    const target = redirectTo || (user?.role === 'student' ? '/dashboard' : '/account');
+    return <Navigate to={target} replace />;
   }
 
   return children;

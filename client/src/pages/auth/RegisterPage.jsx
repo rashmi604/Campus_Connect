@@ -74,7 +74,7 @@ export function RegisterPage() {
         course: values.course.trim(),
         yearOfStudy: values.yearOfStudy,
       });
-      navigate('/account', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (error) {
       if (Array.isArray(error.details)) {
         const fieldErrors = {};

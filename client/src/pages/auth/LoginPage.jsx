@@ -8,12 +8,12 @@ import { Button } from '../../components/common/Button';
 import { useAuth } from '../../hooks/useAuth';
 import { validateLoginForm } from '../../utils/authValidation';
 
-const getSafeRedirectPath = (location) => {
+const getSafeRedirectPath = (location, role) => {
   const candidate = location.state?.from?.pathname;
   if (typeof candidate === 'string' && candidate.startsWith('/') && !candidate.startsWith('//')) {
     return candidate;
   }
-  return '/account';
+  return role === 'student' ? '/dashboard' : '/account';
 };
 
 export function LoginPage() {
@@ -49,11 +49,11 @@ export function LoginPage() {
     setServerError('');
 
     try {
-      await login({
+      const data = await login({
         email: values.email.trim().toLowerCase(),
         password: values.password,
       });
-      navigate(getSafeRedirectPath(location), { replace: true });
+      navigate(getSafeRedirectPath(location, data?.user?.role), { replace: true });
     } catch (error) {
       setServerError(error.message || 'Unable to sign in right now. Please try again.');
     } finally {

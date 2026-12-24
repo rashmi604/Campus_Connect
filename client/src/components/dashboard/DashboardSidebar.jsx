@@ -11,7 +11,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { BrandMark } from '../components/common/BrandMark';
+import { BrandMark } from '../common/BrandMark';
 import { cn } from '../../utils/cn';
 import { UPCOMING_STUDENT_MODULES } from '../../utils/studentValidation';
 

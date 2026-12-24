@@ -142,7 +142,7 @@ describe('CampusConnect Frontend Authentication Flows', () => {
 
     expect(await screen.findByRole('heading', { name: 'Aarav Sharma' })).toBeInTheDocument();
     expect(screen.getByText('Campus Institute of Technology')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /my account/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /dashboard/i })).toBeInTheDocument();
     expect(window.localStorage.length).toBe(0);
     expect(window.sessionStorage.length).toBe(0);
 

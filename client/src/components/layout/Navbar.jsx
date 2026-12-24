@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, LogOut, Menu, User, X } from 'lucide-react';
+import { ArrowRight, LayoutDashboard, LogOut, Menu, User, X } from 'lucide-react';
 import { BrandMark } from '../common/BrandMark';
 import { Button } from '../common/Button';
 import { Container } from '../common/Container';
@@ -15,8 +15,12 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState('home');
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const location = useLocation();
-  const { isAuthenticated, isLoading, logout } = useAuth();
+  const { isAuthenticated, isLoading, logout, user } = useAuth();
   const isHomeRoute = location.pathname === '/';
+  const isStudent = user?.role === 'student';
+  const accountHref = isStudent ? '/dashboard' : '/account';
+  const accountLabel = isStudent ? 'Dashboard' : 'My Account';
+  const AccountIcon = isStudent ? LayoutDashboard : User;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -120,8 +124,8 @@ export function Navbar() {
               </div>
             ) : isAuthenticated ? (
               <>
-                <Button to="/account" variant="secondary" size="sm" iconLeft={User}>
-                  My Account
+                <Button to={accountHref} variant="secondary" size="sm" iconLeft={AccountIcon}>
+                  {accountLabel}
                 </Button>
                 <Button
                   onClick={handleLogout}
@@ -196,13 +200,13 @@ export function Navbar() {
                 ) : isAuthenticated ? (
                   <>
                     <Button
-                      to="/account"
+                      to={accountHref}
                       onClick={() => setMobileOpen(false)}
                       variant="secondary"
                       className="w-full"
-                      iconLeft={User}
+                      iconLeft={AccountIcon}
                     >
-                      My Account
+                      {accountLabel}
                     </Button>
                     <Button
                       onClick={handleLogout}
