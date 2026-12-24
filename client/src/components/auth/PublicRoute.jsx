@@ -20,8 +20,13 @@ export function PublicRoute({ children, redirectTo = null }) {
   }
 
   if (isAuthenticated) {
-    const target = redirectTo || (user?.role === 'student' ? '/dashboard' : '/account');
-    return <Navigate to={target} replace />;
+    const defaultTarget =
+      user?.role === 'organizer'
+        ? '/organizer/dashboard'
+        : user?.role === 'student'
+          ? '/dashboard'
+          : '/account';
+    return <Navigate to={redirectTo || defaultTarget} replace />;
   }
 
   return children;

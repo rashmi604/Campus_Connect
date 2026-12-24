@@ -2,6 +2,7 @@ export const GITHUB_REPO_URL = 'https://github.com/rashmi604/Campus_Connect';
 
 export const NAV_ITEMS = [
   { label: 'Home', href: '#home', sectionId: 'home' },
+  { label: 'Events', to: '/events', sectionId: 'events' },
   { label: 'Discover', href: '#discover', sectionId: 'discover' },
   { label: 'Opportunities', href: '#opportunities', sectionId: 'opportunities' },
   { label: 'About', href: '#about', sectionId: 'about' },

@@ -18,9 +18,18 @@ export function Navbar() {
   const { isAuthenticated, isLoading, logout, user } = useAuth();
   const isHomeRoute = location.pathname === '/';
   const isStudent = user?.role === 'student';
-  const accountHref = isStudent ? '/dashboard' : '/account';
-  const accountLabel = isStudent ? 'Dashboard' : 'My Account';
-  const AccountIcon = isStudent ? LayoutDashboard : User;
+  const isOrganizer = user?.role === 'organizer';
+  const accountHref = isOrganizer
+    ? '/organizer/dashboard'
+    : isStudent
+      ? '/dashboard'
+      : '/account';
+  const accountLabel = isOrganizer
+    ? 'Organizer Hub'
+    : isStudent
+      ? 'Dashboard'
+      : 'My Account';
+  const AccountIcon = isStudent || isOrganizer ? LayoutDashboard : User;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -98,6 +107,23 @@ export function Navbar() {
 
           <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
             {NAV_ITEMS.map((item) => {
+              if (item.to) {
+                const isActive = location.pathname.startsWith(item.to);
+                return (
+                  <Link
+                    key={item.sectionId}
+                    to={item.to}
+                    className={cn(
+                      'rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
+                      isActive
+                        ? 'bg-indigo-50 text-indigo-700'
+                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-navy-900',
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              }
               const isActive = isHomeRoute && activeSection === item.sectionId;
               return (
                 <a
@@ -176,6 +202,24 @@ export function Navbar() {
             <Container className="py-4">
               <div className="flex flex-col gap-1">
                 {NAV_ITEMS.map((item) => {
+                  if (item.to) {
+                    const isActive = location.pathname.startsWith(item.to);
+                    return (
+                      <Link
+                        key={item.sectionId}
+                        to={item.to}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          'rounded-xl px-4 py-2.5 text-sm font-medium transition-colors',
+                          isActive
+                            ? 'bg-indigo-50 text-indigo-700'
+                            : 'text-slate-700 hover:bg-slate-100',
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  }
                   const isActive = isHomeRoute && activeSection === item.sectionId;
                   return (
                     <a

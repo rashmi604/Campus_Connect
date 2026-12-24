@@ -42,8 +42,8 @@ export function DashboardHeader({
         </Link>
 
         <Link
-          to="/profile"
-          aria-label="Go to My Profile"
+          to={user?.role === 'student' ? '/profile' : '/account'}
+          aria-label={user?.role === 'student' ? 'Go to My Profile' : 'Go to My Account'}
           className="inline-flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white py-1 pr-3 pl-1 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
         >
           {user?.profileImage ? (

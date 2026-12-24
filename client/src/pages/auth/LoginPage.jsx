@@ -13,7 +13,9 @@ const getSafeRedirectPath = (location, role) => {
   if (typeof candidate === 'string' && candidate.startsWith('/') && !candidate.startsWith('//')) {
     return candidate;
   }
-  return role === 'student' ? '/dashboard' : '/account';
+  if (role === 'organizer') return '/organizer/dashboard';
+  if (role === 'student') return '/dashboard';
+  return '/account';
 };
 
 export function LoginPage() {
