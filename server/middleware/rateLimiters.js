@@ -33,3 +33,15 @@ export const passwordResetRateLimiter = buildLimiter({
   max: 5,
   message: 'Too many password reset requests. Please try again in 15 minutes.',
 });
+
+export const registrationRateLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  message: 'Too many registration requests. Please try again shortly.',
+});
+
+export const attendanceRateLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  message: 'Too many check-in requests. Please try again shortly.',
+});
