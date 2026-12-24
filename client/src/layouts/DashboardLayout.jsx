@@ -28,6 +28,7 @@ export function DashboardLayout({ title, subtitle = '', children }) {
       </a>
 
       <DashboardSidebar
+        role={user?.role}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
         onLogout={handleLogout}

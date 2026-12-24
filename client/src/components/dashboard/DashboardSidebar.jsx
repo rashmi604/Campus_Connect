@@ -1,34 +1,62 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, NavLink } from 'react-router-dom';
 import {
+  BarChart3,
+  Bell,
   Briefcase,
   CalendarDays,
-  Code2,
+  CalendarPlus,
+  Compass,
   Home,
   LayoutDashboard,
   LogOut,
+  Megaphone,
+  Ticket,
   UserCircle2,
-  Wrench,
   X,
 } from 'lucide-react';
 import { BrandMark } from '../common/BrandMark';
 import { cn } from '../../utils/cn';
-import { UPCOMING_STUDENT_MODULES } from '../../utils/studentValidation';
 
-const PRIMARY_LINKS = [
+const STUDENT_LINKS = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { to: '/events', label: 'Explore Events', icon: Compass },
+  { to: '/my-events', label: 'My Events', icon: Ticket },
   { to: '/profile', label: 'My Profile', icon: UserCircle2 },
   { to: '/', label: 'Home', icon: Home, end: true },
 ];
 
-const UPCOMING_ICONS = {
-  CalendarDays,
-  Code2,
-  Wrench,
-  Briefcase,
-};
+const STUDENT_UPCOMING = [
+  { id: 'internships', title: 'Internships', icon: Briefcase },
+  { id: 'notifications', title: 'Notifications', icon: Bell },
+];
 
-function SidebarContent({ onNavigate, onLogout, isLoggingOut, onClose = null }) {
+const ORGANIZER_LINKS = [
+  { to: '/organizer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/organizer/events', label: 'My Events', icon: CalendarDays, end: true },
+  { to: '/organizer/events/create', label: 'Create Event', icon: CalendarPlus },
+  { to: '/events', label: 'Public Feed', icon: Compass },
+  { to: '/account', label: 'My Account', icon: UserCircle2 },
+  { to: '/', label: 'Home', icon: Home, end: true },
+];
+
+const ORGANIZER_UPCOMING = [
+  { id: 'announcements', title: 'Announcements', icon: Megaphone },
+  { id: 'analytics', title: 'Admin Analytics', icon: BarChart3 },
+];
+
+function SidebarContent({
+  role = 'student',
+  onNavigate,
+  onLogout,
+  isLoggingOut,
+  onClose = null,
+}) {
+  const isOrganizer = role === 'organizer' || role === 'admin';
+  const links = isOrganizer ? ORGANIZER_LINKS : STUDENT_LINKS;
+  const upcoming = isOrganizer ? ORGANIZER_UPCOMING : STUDENT_UPCOMING;
+  const workspaceLabel = isOrganizer ? 'Organizer Workspace' : 'Student Workspace';
+
   return (
     <div className="flex h-full flex-col bg-white">
       <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
@@ -49,10 +77,13 @@ function SidebarContent({ onNavigate, onLogout, isLoggingOut, onClose = null }) 
 
       <div className="flex-1 overflow-y-auto px-3 py-5">
         <p className="px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-          Student Workspace
+          {workspaceLabel}
         </p>
-        <nav aria-label="Student sidebar navigation" className="mt-2.5 space-y-1">
-          {PRIMARY_LINKS.map((item) => {
+        <nav
+          aria-label={isOrganizer ? 'Organizer sidebar navigation' : 'Student sidebar navigation'}
+          className="mt-2.5 space-y-1"
+        >
+          {links.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -81,8 +112,8 @@ function SidebarContent({ onNavigate, onLogout, isLoggingOut, onClose = null }) 
             Upcoming Modules
           </p>
           <ul className="mt-2.5 space-y-1" aria-label="Upcoming CampusConnect modules">
-            {UPCOMING_STUDENT_MODULES.map((mod) => {
-              const Icon = UPCOMING_ICONS[mod.icon];
+            {upcoming.map((mod) => {
+              const Icon = mod.icon;
               return (
                 <li
                   key={mod.id}
@@ -118,6 +149,7 @@ function SidebarContent({ onNavigate, onLogout, isLoggingOut, onClose = null }) 
 }
 
 export function DashboardSidebar({
+  role = 'student',
   mobileOpen,
   onCloseMobile,
   onLogout,
@@ -127,6 +159,7 @@ export function DashboardSidebar({
     <>
       <aside className="hidden w-64 shrink-0 border-r border-slate-200/80 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block">
         <SidebarContent
+          role={role}
           onNavigate={() => {}}
           onLogout={onLogout}
           isLoggingOut={isLoggingOut}
@@ -135,7 +168,12 @@ export function DashboardSidebar({
 
       <AnimatePresence>
         {mobileOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Dashboard navigation">
+          <div
+            className="fixed inset-0 z-50 lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Dashboard navigation"
+          >
             <motion.button
               type="button"
               aria-label="Close navigation drawer"
@@ -153,6 +191,7 @@ export function DashboardSidebar({
               className="relative h-full w-72 max-w-[85vw] border-r border-slate-200 bg-white shadow-2xl"
             >
               <SidebarContent
+                role={role}
                 onNavigate={onCloseMobile}
                 onLogout={onLogout}
                 isLoggingOut={isLoggingOut}
