@@ -39,6 +39,9 @@ export function OrganizerEventsPage() {
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
   const [busyId, setBusyId] = useState('');
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const fetchEvents = useCallback(async (signal) => {
     setIsLoading(true);
@@ -227,9 +230,7 @@ export function OrganizerEventsPage() {
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() =>
-                          runAction(ev.id, () => deleteEventRequest(ev.id), `Draft "${ev.title}" deleted.`)
-                        }
+                        onClick={() => setDeleteTarget(ev)}
                         className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -255,9 +256,10 @@ export function OrganizerEventsPage() {
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() =>
-                          runAction(ev.id, () => cancelEventRequest(ev.id, 'Cancelled by organizer'), `"${ev.title}" cancelled.`)
-                        }
+                        onClick={() => {
+                          setCancelTarget(ev);
+                          setCancelReason('');
+                        }}
                         className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                       >
                         <Ban className="h-3.5 w-3.5" aria-hidden="true" />
@@ -279,6 +281,109 @@ export function OrganizerEventsPage() {
         itemLabel="events"
         onPageChange={(nextPage) => setFilters((prev) => ({ ...prev, page: nextPage }))}
       />
+
+      {cancelTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cancel-event-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setCancelTarget(null);
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <h2 id="cancel-event-title" className="text-lg font-bold text-navy-900">
+              Cancel &ldquo;{cancelTarget.title}&rdquo;?
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              New registrations will be blocked immediately while all historical registration
+              records remain preserved.
+            </p>
+            <div className="mt-4 space-y-1.5">
+              <label htmlFor="cancel-reason-input" className="block text-xs font-medium text-slate-700">
+                Cancellation reason (optional)
+              </label>
+              <textarea
+                id="cancel-reason-input"
+                rows={3}
+                maxLength={500}
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                placeholder="e.g. Rescheduled due to exam timetable clash"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-navy-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setCancelTarget(null)}>
+                Keep Event
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-rose-200 bg-rose-600 text-white hover:bg-rose-700"
+                disabled={busyId === cancelTarget.id}
+                onClick={async () => {
+                  const target = cancelTarget;
+                  const reason = cancelReason.trim();
+                  setCancelTarget(null);
+                  await runAction(
+                    target.id,
+                    () => cancelEventRequest(target.id, reason),
+                    `"${target.title}" cancelled.`,
+                  );
+                }}
+              >
+                Confirm Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-draft-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setDeleteTarget(null);
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <h2 id="delete-draft-title" className="text-lg font-bold text-navy-900">
+              Delete draft &ldquo;{deleteTarget.title}&rdquo;?
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              This permanently removes the draft event. Only drafts without registrations can be
+              deleted.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setDeleteTarget(null)}>
+                Keep Draft
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-rose-200 bg-rose-600 text-white hover:bg-rose-700"
+                disabled={busyId === deleteTarget.id}
+                onClick={async () => {
+                  const target = deleteTarget;
+                  setDeleteTarget(null);
+                  await runAction(
+                    target.id,
+                    () => deleteEventRequest(target.id),
+                    `Draft "${target.title}" deleted.`,
+                  );
+                }}
+              >
+                Delete Draft
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }
