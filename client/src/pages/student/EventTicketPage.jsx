@@ -101,7 +101,7 @@ export function EventTicketPage() {
       title="Digital Event Ticket"
       subtitle="Present this QR code at the venue check-in desk"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/my-events"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-700"

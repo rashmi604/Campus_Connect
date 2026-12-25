@@ -200,6 +200,22 @@ export function EventDetailsPage() {
 
           <div className="grid gap-8 p-6 sm:p-9 lg:grid-cols-12">
             <div className="space-y-8 lg:col-span-8">
+              {event.status === 'Cancelled' && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-900"
+                >
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" aria-hidden="true" />
+                  <div>
+                    <p className="font-bold">This event has been cancelled</p>
+                    <p className="mt-0.5 text-xs text-rose-800">
+                      {event.cancelledReason ||
+                        'New registrations are disabled. Historical registration records remain preserved.'}
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <section>
                 <h2 className="text-lg font-bold text-navy-900">About This Event</h2>
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600 sm:text-[0.95rem]">
