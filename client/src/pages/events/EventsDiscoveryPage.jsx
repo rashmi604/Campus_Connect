@@ -4,6 +4,7 @@ import { Container } from '../../components/common/Container';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { EventCard } from '../../components/events/EventCard';
+import { Pagination } from '../../components/common/Pagination';
 import { listPublicEventsRequest } from '../../services/eventService';
 import { EVENT_CATEGORIES, EVENT_MODES } from '../../utils/eventConstants';
 import { cn } from '../../utils/cn';
@@ -236,31 +237,13 @@ export function EventsDiscoveryPage() {
               ))}
             </div>
 
-            {pagination.totalPages > 1 && (
-              <div className="mt-10 flex items-center justify-between border-t border-slate-200 pt-6 text-sm text-slate-600">
-                <span>
-                  Page {pagination.page} of {pagination.totalPages}
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={pagination.page <= 1}
-                    onClick={() => setFilters((prev) => ({ ...prev, page: prev.page - 1 }))}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={pagination.page >= pagination.totalPages}
-                    onClick={() => setFilters((prev) => ({ ...prev, page: prev.page + 1 }))}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
-            )}
+            <div className="mt-10">
+              <Pagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                onPageChange={(nextPage) => setFilters((prev) => ({ ...prev, page: nextPage }))}
+              />
+            </div>
           </>
         )}
       </Container>

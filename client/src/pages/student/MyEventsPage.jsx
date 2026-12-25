@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { LoadingState } from '../../components/common/LoadingState';
+import { Pagination } from '../../components/common/Pagination';
 import { Button } from '../../components/common/Button';
 import {
   AttendanceStatusBadge,
@@ -231,31 +232,11 @@ export function MyEventsPage() {
         </div>
       )}
 
-      {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-2 text-xs text-slate-600">
-          <span>
-            Page {pagination.page} of {pagination.totalPages}
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={pagination.page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={pagination.page >= pagination.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <Pagination
+        page={pagination.page}
+        totalPages={pagination.totalPages}
+        onPageChange={(nextPage) => setPage(nextPage)}
+      />
     </DashboardLayout>
   );
 }

@@ -16,6 +16,7 @@ import {
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { EventStatusBadge } from '../../components/events/EventStatusBadge';
 import { LoadingState } from '../../components/common/LoadingState';
+import { Pagination } from '../../components/common/Pagination';
 import { Button } from '../../components/common/Button';
 import {
   cancelEventRequest,
@@ -271,31 +272,13 @@ export function OrganizerEventsPage() {
         </div>
       )}
 
-      {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-2 text-xs text-slate-600">
-          <span>
-            Page {pagination.page} of {pagination.totalPages} ({pagination.total} events)
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={pagination.page <= 1}
-              onClick={() => setFilters((prev) => ({ ...prev, page: prev.page - 1 }))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={pagination.page >= pagination.totalPages}
-              onClick={() => setFilters((prev) => ({ ...prev, page: prev.page + 1 }))}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <Pagination
+        page={pagination.page}
+        totalPages={pagination.totalPages}
+        total={pagination.total}
+        itemLabel="events"
+        onPageChange={(nextPage) => setFilters((prev) => ({ ...prev, page: nextPage }))}
+      />
     </DashboardLayout>
   );
 }

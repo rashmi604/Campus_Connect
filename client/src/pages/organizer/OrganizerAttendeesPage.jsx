@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, Download, QrCode, Search } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { Button } from '../../components/common/Button';
 import { LoadingState } from '../../components/common/LoadingState';
+import { Pagination } from '../../components/common/Pagination';
 import {
   AttendanceStatusBadge,
   RegistrationStatusBadge,
@@ -216,31 +217,13 @@ export function OrganizerAttendeesPage() {
         </div>
       )}
 
-      {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-slate-600">
-          <span>
-            Page {pagination.page} of {pagination.totalPages} ({pagination.total} records)
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={pagination.page <= 1}
-              onClick={() => setFilters((prev) => ({ ...prev, page: prev.page - 1 }))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={pagination.page >= pagination.totalPages}
-              onClick={() => setFilters((prev) => ({ ...prev, page: prev.page + 1 }))}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <Pagination
+        page={pagination.page}
+        totalPages={pagination.totalPages}
+        total={pagination.total}
+        itemLabel="records"
+        onPageChange={(nextPage) => setFilters((prev) => ({ ...prev, page: nextPage }))}
+      />
     </DashboardLayout>
   );
 }
