@@ -70,6 +70,9 @@ export const formatPublicEvent = (eventDoc, { includeOrganizerPrivate = false, i
 
   if (includeOrganizerPrivate) {
     payload.contactEmail = eventDoc.contactEmail || '';
+  }
+
+  if (includeOrganizerPrivate || eventDoc.status === 'Cancelled') {
     payload.cancelledReason = eventDoc.cancelledReason || '';
   }
 

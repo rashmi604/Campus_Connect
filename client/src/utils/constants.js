@@ -122,6 +122,7 @@ export const PLANNED_ROLES = [
 export const FOOTER_LINKS = {
   navigation: [
     { label: 'Home', href: '#home' },
+    { label: 'Events', to: '/events' },
     { label: 'Discover', href: '#discover' },
     { label: 'Opportunities', href: '#opportunities' },
     { label: 'How It Works', href: '#how-it-works' },

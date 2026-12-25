@@ -42,12 +42,21 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5">
                 {FOOTER_LINKS.navigation.map((item) => (
                   <li key={item.label}>
-                    <a
-                      href={resolveHref(item.href)}
-                      className="text-sm text-slate-600 transition-colors hover:text-indigo-700"
-                    >
-                      {item.label}
-                    </a>
+                    {item.to ? (
+                      <Link
+                        to={item.to}
+                        className="text-sm text-slate-600 transition-colors hover:text-indigo-700"
+                      >
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <a
+                        href={resolveHref(item.href)}
+                        className="text-sm text-slate-600 transition-colors hover:text-indigo-700"
+                      >
+                        {item.label}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
