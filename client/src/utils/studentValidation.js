@@ -8,28 +8,28 @@ export const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export const UPCOMING_STUDENT_MODULES = [
   {
-    id: 'events',
-    title: 'Discover Events',
-    description: 'Browse college fests, seminars, and cultural nights in one feed.',
-    icon: 'CalendarDays',
+    id: 'internships',
+    title: 'Internships',
+    description: 'Track curated internship openings and external fellowship deadlines.',
+    icon: 'Briefcase',
   },
   {
-    id: 'hackathons',
-    title: 'Hackathons',
-    description: 'Find team sprints, build challenges, and campus competitions.',
+    id: 'notifications',
+    title: 'Notifications',
+    description: 'Receive timely alerts for registrations, reminders, and event updates.',
     icon: 'Code2',
   },
   {
-    id: 'workshops',
-    title: 'Workshops',
-    description: 'Explore hands-on technical and career skill-building sessions.',
-    icon: 'Wrench',
+    id: 'announcements',
+    title: 'Announcements',
+    description: 'Stay updated with campus-wide notices from verified administrators.',
+    icon: 'CalendarDays',
   },
   {
-    id: 'internships',
-    title: 'Internships',
-    description: 'Track curated internship openings shared across departments.',
-    icon: 'Briefcase',
+    id: 'bookmarks',
+    title: 'Saved Items',
+    description: 'Bookmark upcoming opportunities and revisit deadlines quickly.',
+    icon: 'Wrench',
   },
 ];
 

@@ -312,7 +312,7 @@ export function EventDetailsPage() {
 
                   <div className="flex items-start gap-2.5">
                     <Users className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" aria-hidden="true" />
-                    <div>
+                    <div className="w-full">
                       <p className="text-xs font-medium text-slate-400">Seat Availability</p>
                       <p className="font-semibold text-navy-900">
                         {event.remainingSeats} seat{event.remainingSeats === 1 ? '' : 's'} remaining
@@ -320,6 +320,14 @@ export function EventDetailsPage() {
                       <p className="text-xs text-slate-500">
                         {event.registeredCount} of {event.capacity} registered
                       </p>
+                      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all duration-300"
+                          style={{
+                            width: `${Math.min(100, Math.round((event.registeredCount / Math.max(1, event.capacity)) * 100))}%`,
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>

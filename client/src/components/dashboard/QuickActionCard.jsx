@@ -1,13 +1,20 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Home, Pencil, UserCircle2 } from 'lucide-react';
+import { ArrowRight, Compass, Pencil, Ticket } from 'lucide-react';
 
 const ACTIONS = [
   {
-    to: '/profile',
-    title: 'View Profile',
-    description: 'Review your academic details, bio, tags, and links.',
-    icon: UserCircle2,
+    to: '/events',
+    title: 'Explore Events',
+    description: 'Browse live campus events, hackathons, and workshops.',
+    icon: Compass,
     accent: 'bg-indigo-50 text-indigo-700 ring-indigo-100',
+  },
+  {
+    to: '/my-events',
+    title: 'My Events',
+    description: 'Open confirmed QR tickets and manage registrations.',
+    icon: Ticket,
+    accent: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
   },
   {
     to: '/profile?edit=true',
@@ -15,13 +22,6 @@ const ACTIONS = [
     description: 'Update skills, interests, bio, or upload an avatar.',
     icon: Pencil,
     accent: 'bg-violet-50 text-violet-700 ring-violet-100',
-  },
-  {
-    to: '/',
-    title: 'Return Home',
-    description: 'Visit the public CampusConnect landing page.',
-    icon: Home,
-    accent: 'bg-slate-100 text-slate-700 ring-slate-200/80',
   },
 ];
 
