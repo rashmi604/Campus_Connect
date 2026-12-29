@@ -6,12 +6,13 @@ CampusConnect unifies campus events, hackathons, workshops, competitions, intern
 
 ## Live Application
 
-- **Frontend (Vercel):** *Not deployed yet — requires Vercel project & environment setup (see [Deployment Guide](#deployment-guide)).*
-- **Backend API (Render):** *Not deployed yet — requires Render web service & MongoDB Atlas URI (see [Deployment Guide](#deployment-guide)).*
+- **Frontend (Vercel):** https://campus-connect-tau-henna.vercel.app
+- **Backend API (Render):** https://campusconnect-api-6dy1.onrender.com
+- **API Health Check:** https://campusconnect-api-6dy1.onrender.com/api/health
 - **GitHub Repository:** https://github.com/rashmi604/Campus_Connect
 - **Branch:** `main`
 
-> *Per strict accuracy standards, no deployment URLs are listed until live hosting credentials are configured and verified publicly.*
+> *Live URLs verified against production deployments on Vercel, Render, MongoDB Atlas, and Cloudinary.*
 
 ---
 
