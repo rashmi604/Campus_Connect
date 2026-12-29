@@ -83,6 +83,38 @@ export const uploadEventBanner = (buffer, eventId) => {
   });
 };
 
+export const uploadOpportunityBanner = (buffer, opportunityId) => {
+  ensureCloudinaryConfigured();
+
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'campusconnect/opportunity-banners',
+        public_id: `opportunity_${opportunityId}_${Date.now()}`,
+        resource_type: 'image',
+        overwrite: true,
+        transformation: [
+          { width: 1200, height: 630, crop: 'fill', gravity: 'auto' },
+          { quality: 'auto', fetch_format: 'auto' },
+        ],
+      },
+      (error, result) => {
+        if (error || !result?.secure_url || !result?.public_id) {
+          return reject(
+            new ApiError(502, 'Failed to upload opportunity banner. Please try again.'),
+          );
+        }
+        return resolve({
+          url: result.secure_url,
+          publicId: result.public_id,
+        });
+      },
+    );
+
+    uploadStream.end(buffer);
+  });
+};
+
 export const deleteCloudinaryAsset = async (publicId) => {
   if (!publicId || !env.cloudinary.configured) {
     return { deleted: false };

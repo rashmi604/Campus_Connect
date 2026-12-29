@@ -97,3 +97,8 @@ export const uploadBannerMiddleware = createImageUploadMiddleware({
   fieldName: 'banner',
   reqKey: 'bannerFile',
 });
+
+export const uploadOpportunityBannerMiddleware = createImageUploadMiddleware({
+  fieldName: 'banner',
+  reqKey: 'bannerFile',
+});

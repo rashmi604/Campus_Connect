@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createOpportunityHandler,
+  deleteOpportunityBannerHandler,
   deleteOpportunityHandler,
   getOpportunityDetailsHandler,
   getSavedStatusHandler,
@@ -10,11 +11,13 @@ import {
   saveOpportunityHandler,
   unsaveOpportunityHandler,
   updateOpportunityHandler,
+  uploadOpportunityBannerHandler,
 } from '../controllers/opportunityController.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { authorize } from '../middleware/authorize.js';
 import { verifyRequestOrigin } from '../middleware/csrfProtection.js';
 import { optionalAuthenticate } from '../middleware/optionalAuthenticate.js';
+import { uploadOpportunityBannerMiddleware } from '../middleware/uploadMiddleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import {
   createOpportunitySchema,
@@ -101,6 +104,25 @@ router.patch(
   validateRequest(opportunityIdParamSchema, 'params'),
   validateRequest(updateOpportunitySchema),
   updateOpportunityHandler,
+);
+
+router.post(
+  '/:opportunityId/banner',
+  verifyRequestOrigin,
+  authenticate,
+  authorize('organizer', 'admin'),
+  validateRequest(opportunityIdParamSchema, 'params'),
+  uploadOpportunityBannerMiddleware,
+  uploadOpportunityBannerHandler,
+);
+
+router.delete(
+  '/:opportunityId/banner',
+  verifyRequestOrigin,
+  authenticate,
+  authorize('organizer', 'admin'),
+  validateRequest(opportunityIdParamSchema, 'params'),
+  deleteOpportunityBannerHandler,
 );
 
 router.delete(

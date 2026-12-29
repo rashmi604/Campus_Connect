@@ -1,4 +1,5 @@
 import {
+  attachOpportunityBanner,
   createOpportunity,
   deleteOpportunity,
   getOpportunityDetails,
@@ -6,6 +7,7 @@ import {
   listMyOpportunities,
   listPublicOpportunities,
   listSavedOpportunities,
+  removeOpportunityBanner,
   saveOpportunity,
   unsaveOpportunity,
   updateOpportunity,
@@ -127,6 +129,34 @@ export const getSavedStatusHandler = async (req, res, next) => {
     return sendSuccess(res, {
       message: 'Saved status fetched.',
       ...result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const uploadOpportunityBannerHandler = async (req, res, next) => {
+  try {
+    const opportunity = await attachOpportunityBanner(
+      req.params.opportunityId,
+      req.bannerFile.buffer,
+      req.user,
+    );
+    return sendSuccess(res, {
+      message: 'Opportunity banner uploaded successfully.',
+      opportunity,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const deleteOpportunityBannerHandler = async (req, res, next) => {
+  try {
+    const opportunity = await removeOpportunityBanner(req.params.opportunityId, req.user);
+    return sendSuccess(res, {
+      message: 'Opportunity banner removed successfully.',
+      opportunity,
     });
   } catch (error) {
     return next(error);

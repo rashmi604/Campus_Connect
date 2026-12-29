@@ -4,6 +4,7 @@ import { SavedOpportunity } from '../models/SavedOpportunity.js';
 import { ApiError } from '../utils/ApiError.js';
 import { emitLifecycleEvent, LIFECYCLE_EVENTS } from '../utils/eventLifecycleHooks.js';
 import { generateUniqueSlug } from '../utils/slugUtils.js';
+import { deleteCloudinaryAsset, uploadOpportunityBanner } from './profileImageService.js';
 
 const escapeRegex = (value = '') => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -358,7 +359,7 @@ export const updateOpportunity = async (opportunityId, payload, user) => {
 };
 
 export const deleteOpportunity = async (opportunityId, user) => {
-  const opportunity = await Opportunity.findById(opportunityId);
+  const opportunity = await Opportunity.findById(opportunityId).select('+bannerImagePublicId');
   if (!opportunity) {
     throw new ApiError(404, 'Opportunity not found.');
   }
@@ -368,10 +369,61 @@ export const deleteOpportunity = async (opportunityId, user) => {
     throw new ApiError(403, 'You are not authorized to delete this opportunity.');
   }
 
+  if (opportunity.bannerImagePublicId) {
+    await deleteCloudinaryAsset(opportunity.bannerImagePublicId);
+  }
+
   await SavedOpportunity.deleteMany({ opportunity: opportunity._id });
   await Opportunity.deleteOne({ _id: opportunity._id });
 
   return { id: opportunityId, deleted: true };
+};
+
+export const attachOpportunityBanner = async (opportunityId, fileBuffer, user) => {
+  const opportunity = await Opportunity.findById(opportunityId).select('+bannerImagePublicId');
+  if (!opportunity) {
+    throw new ApiError(404, 'Opportunity not found.');
+  }
+
+  const isAdmin = user.role === 'admin';
+  if (!isAdmin && opportunity.postedBy.toString() !== user.id) {
+    throw new ApiError(403, 'You are not authorized to update this opportunity banner.');
+  }
+
+  const previousPublicId = opportunity.bannerImagePublicId;
+  const uploaded = await uploadOpportunityBanner(fileBuffer, opportunity._id.toString());
+
+  opportunity.bannerImage = uploaded.url;
+  opportunity.bannerImagePublicId = uploaded.publicId;
+  await opportunity.save();
+
+  if (previousPublicId && previousPublicId !== uploaded.publicId) {
+    await deleteCloudinaryAsset(previousPublicId);
+  }
+
+  return serializeManagedOpportunity(opportunity);
+};
+
+export const removeOpportunityBanner = async (opportunityId, user) => {
+  const opportunity = await Opportunity.findById(opportunityId).select('+bannerImagePublicId');
+  if (!opportunity) {
+    throw new ApiError(404, 'Opportunity not found.');
+  }
+
+  const isAdmin = user.role === 'admin';
+  if (!isAdmin && opportunity.postedBy.toString() !== user.id) {
+    throw new ApiError(403, 'You are not authorized to remove this opportunity banner.');
+  }
+
+  if (opportunity.bannerImagePublicId) {
+    await deleteCloudinaryAsset(opportunity.bannerImagePublicId);
+  }
+
+  opportunity.bannerImage = null;
+  opportunity.bannerImagePublicId = null;
+  await opportunity.save();
+
+  return serializeManagedOpportunity(opportunity);
 };
 
 export const saveOpportunity = async (opportunityId, studentId) => {
