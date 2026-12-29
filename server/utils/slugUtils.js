@@ -12,14 +12,13 @@ export const slugifyText = (value = '') => {
   return base || 'campus-event';
 };
 
-export const generateUniqueEventSlug = async (title, excludeId = null) => {
-  const base = slugifyText(title);
+export const generateUniqueSlug = async (Model, title, excludeId = null, fallback = 'campus-item') => {
+  const base = slugifyText(title) || fallback;
   let candidate = base;
 
-  const query = (slug) =>
-    excludeId ? { slug, _id: { $ne: excludeId } } : { slug };
+  const query = (slug) => (excludeId ? { slug, _id: { $ne: excludeId } } : { slug });
 
-  const exists = await Event.exists(query(candidate));
+  const exists = await Model.exists(query(candidate));
   if (!exists) {
     return candidate;
   }
@@ -27,10 +26,13 @@ export const generateUniqueEventSlug = async (title, excludeId = null) => {
   for (let attempt = 1; attempt <= 5; attempt += 1) {
     const suffix = crypto.randomBytes(2).toString('hex');
     candidate = `${base}-${suffix}`;
-    if (!(await Event.exists(query(candidate)))) {
+    if (!(await Model.exists(query(candidate)))) {
       return candidate;
     }
   }
 
   return `${base}-${Date.now().toString(36)}`;
 };
+
+export const generateUniqueEventSlug = async (title, excludeId = null) =>
+  generateUniqueSlug(Event, title, excludeId, 'campus-event');
