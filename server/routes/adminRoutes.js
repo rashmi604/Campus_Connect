@@ -1,6 +1,15 @@
 import { Router } from 'express';
 import {
+  exportEventsCsvHandler,
+  exportOpportunitiesCsvHandler,
+  exportUsersCsvHandler,
+  getAdminOverviewHandler,
   getAdminUserHandler,
+  getAttendanceAnalyticsHandler,
+  getEventAnalyticsHandler,
+  getOpportunityAnalyticsHandler,
+  getRegistrationAnalyticsHandler,
+  getUserAnalyticsHandler,
   listAdminAnnouncementsHandler,
   listAdminEventsHandler,
   listAdminOpportunitiesHandler,
@@ -19,6 +28,7 @@ import {
   adminListEventsQuerySchema,
   adminListOpportunitiesQuerySchema,
   adminListUsersQuerySchema,
+  analyticsRangeQuerySchema,
   auditLogsQuerySchema,
   moderateEventCancelSchema,
   moderateOpportunitySchema,
@@ -33,6 +43,39 @@ import { opportunityIdParamSchema } from '../validators/opportunityValidators.js
 const router = Router();
 
 router.use(authenticate, authorize('admin'));
+
+// Overview & analytics
+router.get('/dashboard/overview', getAdminOverviewHandler);
+router.get(
+  '/analytics/users',
+  validateRequest(analyticsRangeQuerySchema, 'query'),
+  getUserAnalyticsHandler,
+);
+router.get(
+  '/analytics/events',
+  validateRequest(analyticsRangeQuerySchema, 'query'),
+  getEventAnalyticsHandler,
+);
+router.get(
+  '/analytics/registrations',
+  validateRequest(analyticsRangeQuerySchema, 'query'),
+  getRegistrationAnalyticsHandler,
+);
+router.get(
+  '/analytics/attendance',
+  validateRequest(analyticsRangeQuerySchema, 'query'),
+  getAttendanceAnalyticsHandler,
+);
+router.get(
+  '/analytics/opportunities',
+  validateRequest(analyticsRangeQuerySchema, 'query'),
+  getOpportunityAnalyticsHandler,
+);
+
+// CSV Exports (formula-injection hardened)
+router.get('/exports/users', exportUsersCsvHandler);
+router.get('/exports/events', exportEventsCsvHandler);
+router.get('/exports/opportunities', exportOpportunitiesCsvHandler);
 
 // Users
 router.get('/users', validateRequest(adminListUsersQuerySchema, 'query'), listAdminUsersHandler);
