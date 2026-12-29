@@ -3,8 +3,8 @@ export const GITHUB_REPO_URL = 'https://github.com/rashmi604/Campus_Connect';
 export const NAV_ITEMS = [
   { label: 'Home', href: '#home', sectionId: 'home' },
   { label: 'Events', to: '/events', sectionId: 'events' },
-  { label: 'Discover', href: '#discover', sectionId: 'discover' },
-  { label: 'Opportunities', href: '#opportunities', sectionId: 'opportunities' },
+  { label: 'Opportunities', to: '/opportunities', sectionId: 'opportunities' },
+  { label: 'Announcements', to: '/announcements', sectionId: 'announcements' },
   { label: 'About', href: '#about', sectionId: 'about' },
 ];
 
@@ -123,8 +123,8 @@ export const FOOTER_LINKS = {
   navigation: [
     { label: 'Home', href: '#home' },
     { label: 'Events', to: '/events' },
-    { label: 'Discover', href: '#discover' },
-    { label: 'Opportunities', href: '#opportunities' },
+    { label: 'Opportunities', to: '/opportunities' },
+    { label: 'Announcements', to: '/announcements' },
     { label: 'How It Works', href: '#how-it-works' },
     { label: 'About', href: '#about' },
   ],
@@ -132,7 +132,7 @@ export const FOOTER_LINKS = {
     { label: 'React + Vite UI', href: '#about' },
     { label: 'Express REST API', href: '#system-status' },
     { label: 'MongoDB Ready', href: '#system-status' },
-    { label: 'Platform Preview', href: '#opportunities' },
+    { label: 'Platform Overview', href: '#discover' },
   ],
 };
 

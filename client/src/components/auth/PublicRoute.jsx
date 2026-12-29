@@ -21,11 +21,13 @@ export function PublicRoute({ children, redirectTo = null }) {
 
   if (isAuthenticated) {
     const defaultTarget =
-      user?.role === 'organizer'
-        ? '/organizer/dashboard'
-        : user?.role === 'student'
-          ? '/dashboard'
-          : '/account';
+      user?.role === 'admin'
+        ? '/admin/dashboard'
+        : user?.role === 'organizer'
+          ? '/organizer/dashboard'
+          : user?.role === 'student'
+            ? '/dashboard'
+            : '/account';
     return <Navigate to={redirectTo || defaultTarget} replace />;
   }
 

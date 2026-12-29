@@ -24,6 +24,15 @@ const mockStudentService = vi.hoisted(() => ({
 
 vi.mock('../services/authService', () => mockAuthService);
 vi.mock('../services/studentService', () => mockStudentService);
+vi.mock('../services/notificationService', () => ({
+  notificationService: {
+    getUnreadCount: vi.fn().mockResolvedValue(0),
+    list: vi.fn().mockResolvedValue({ notifications: [], unreadCount: 0, pagination: { page: 1, totalPages: 1 } }),
+    markAsRead: vi.fn().mockResolvedValue({}),
+    markAllAsRead: vi.fn().mockResolvedValue({}),
+    remove: vi.fn().mockResolvedValue({}),
+  },
+}));
 
 import { AuthProvider } from '../context/AuthContext';
 import { AppRoutes } from '../routes/AppRoutes';
@@ -108,13 +117,15 @@ describe('CampusConnect Student Dashboard & Profile UI', () => {
     });
   });
 
-  it('1. renders personalized student dashboard with upcoming modules', async () => {
+  it('1. renders personalized student dashboard with live campus feeds', async () => {
     renderAppAt('/dashboard');
 
     expect(
       await screen.findByRole('heading', { name: 'Welcome back, Priya Verma!' }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Coming Soon').length).toBe(4);
+    expect(screen.getByText('Upcoming Registered Events')).toBeInTheDocument();
+    expect(screen.getByText('Recommended Opportunities')).toBeInTheDocument();
+    expect(screen.getByText('Recent Announcements')).toBeInTheDocument();
     expect(screen.getByText('Dashboard Overview')).toBeInTheDocument();
   });
 

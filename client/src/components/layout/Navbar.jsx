@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, LayoutDashboard, LogOut, Menu, User, X } from 'lucide-react';
+import { ArrowRight, Bell, LayoutDashboard, LogOut, Menu, ShieldCheck, User, X } from 'lucide-react';
 import { BrandMark } from '../common/BrandMark';
 import { Button } from '../common/Button';
 import { Container } from '../common/Container';
+import { NotificationBell } from '../notifications/NotificationBell';
 import { useAuth } from '../../hooks/useAuth';
 import { NAV_ITEMS } from '../../utils/constants';
 import { cn } from '../../utils/cn';
@@ -19,17 +20,22 @@ export function Navbar() {
   const isHomeRoute = location.pathname === '/';
   const isStudent = user?.role === 'student';
   const isOrganizer = user?.role === 'organizer';
-  const accountHref = isOrganizer
-    ? '/organizer/dashboard'
-    : isStudent
-      ? '/dashboard'
-      : '/account';
-  const accountLabel = isOrganizer
-    ? 'Organizer Hub'
-    : isStudent
-      ? 'Dashboard'
-      : 'My Account';
-  const AccountIcon = isStudent || isOrganizer ? LayoutDashboard : User;
+  const isAdmin = user?.role === 'admin';
+  const accountHref = isAdmin
+    ? '/admin/dashboard'
+    : isOrganizer
+      ? '/organizer/dashboard'
+      : isStudent
+        ? '/dashboard'
+        : '/account';
+  const accountLabel = isAdmin
+    ? 'Admin Panel'
+    : isOrganizer
+      ? 'Organizer Hub'
+      : isStudent
+        ? 'Dashboard'
+        : 'My Account';
+  const AccountIcon = isAdmin ? ShieldCheck : isStudent || isOrganizer ? LayoutDashboard : User;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -150,6 +156,7 @@ export function Navbar() {
               </div>
             ) : isAuthenticated ? (
               <>
+                <NotificationBell />
                 <Button to={accountHref} variant="secondary" size="sm" iconLeft={AccountIcon}>
                   {accountLabel}
                 </Button>
@@ -243,6 +250,15 @@ export function Navbar() {
                   <div className="h-10 w-full animate-pulse rounded-xl bg-slate-100" aria-hidden="true" />
                 ) : isAuthenticated ? (
                   <>
+                    <Button
+                      to="/notifications"
+                      onClick={() => setMobileOpen(false)}
+                      variant="ghost"
+                      className="w-full"
+                      iconLeft={Bell}
+                    >
+                      Notifications
+                    </Button>
                     <Button
                       to={accountHref}
                       onClick={() => setMobileOpen(false)}

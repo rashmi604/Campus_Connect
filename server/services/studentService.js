@@ -1,3 +1,8 @@
+import { Announcement } from '../models/Announcement.js';
+import { Notification } from '../models/Notification.js';
+import { Opportunity } from '../models/Opportunity.js';
+import { Registration } from '../models/Registration.js';
+import { SavedOpportunity } from '../models/SavedOpportunity.js';
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
@@ -59,6 +64,65 @@ export const getStudentDashboard = async (userId) => {
 
   const safeUser = user.toSafeObject();
   const profileCompletion = calculateProfileCompletion(safeUser);
+  const now = new Date();
+
+  const [
+    savedOpportunitiesCount,
+    unreadNotificationsCount,
+    confirmedRegs,
+    recentAnnouncements,
+    recommendedOpportunities,
+  ] = await Promise.all([
+    SavedOpportunity.countDocuments({ student: user._id }),
+    Notification.countDocuments({ recipient: user._id, readAt: null }),
+    Registration.find({ student: user._id, registrationStatus: 'Confirmed' })
+      .populate({
+        path: 'event',
+        match: { status: 'Published', startDate: { $gt: now } },
+        select: 'title slug category startDate venue eventMode',
+      })
+      .sort({ registeredAt: -1 })
+      .limit(10)
+      .lean(),
+    Announcement.find({
+      status: 'Published',
+      audience: { $in: ['All', 'Students'] },
+      $and: [
+        { $or: [{ publishedAt: null }, { publishedAt: { $lte: now } }] },
+        { $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] },
+      ],
+    })
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(3)
+      .select('title slug summary category priority publishedAt createdAt')
+      .lean(),
+    Opportunity.find({
+      moderationStatus: 'Approved',
+      publicationStatus: 'Published',
+      applicationDeadline: { $gte: now },
+    })
+      .sort({ featured: -1, applicationDeadline: 1 })
+      .limit(3)
+      .select('title slug organization category mode applicationDeadline')
+      .lean(),
+  ]);
+
+  const upcomingEvents = confirmedRegs
+    .filter((reg) => reg.event)
+    .slice(0, 3)
+    .map((reg) => ({
+      registrationId: reg._id.toString(),
+      registrationNumber: reg.registrationNumber,
+      event: {
+        id: reg.event._id.toString(),
+        title: reg.event.title,
+        slug: reg.event.slug,
+        category: reg.event.category,
+        startDate: reg.event.startDate,
+        venue: reg.event.venue || '',
+        eventMode: reg.event.eventMode,
+      },
+    }));
 
   return {
     student: {
@@ -85,10 +149,32 @@ export const getStudentDashboard = async (userId) => {
       completionPercentage: profileCompletion.completionPercentage,
       totalSkills: safeUser.skills.length,
       totalInterests: safeUser.interests.length,
+      savedOpportunitiesCount,
+      upcomingEventsCount: confirmedRegs.filter((reg) => reg.event).length,
+      unreadNotificationsCount,
       accountStatus: safeUser.accountStatus,
       createdAt: safeUser.createdAt,
       profileUpdatedAt: safeUser.profileUpdatedAt,
     },
+    upcomingEvents,
+    recentAnnouncements: recentAnnouncements.map((a) => ({
+      id: a._id.toString(),
+      title: a.title,
+      slug: a.slug,
+      summary: a.summary || '',
+      category: a.category,
+      priority: a.priority,
+      publishedAt: a.publishedAt || a.createdAt,
+    })),
+    recommendedOpportunities: recommendedOpportunities.map((o) => ({
+      id: o._id.toString(),
+      title: o.title,
+      slug: o.slug,
+      organization: o.organization,
+      category: o.category,
+      mode: o.mode,
+      applicationDeadline: o.applicationDeadline,
+    })),
   };
 };
 

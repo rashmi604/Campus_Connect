@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Home, Menu } from 'lucide-react';
+import { NotificationBell } from '../notifications/NotificationBell';
 import { getInitials } from '../../utils/studentValidation';
 
 export function DashboardHeader({
@@ -33,6 +34,7 @@ export function DashboardHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-2.5">
+        <NotificationBell />
         <Link
           to="/"
           className="hidden h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-navy-900 sm:inline-flex"

@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, NavLink } from 'react-router-dom';
 import {
-  BarChart3,
   Bell,
+  Bookmark,
   Briefcase,
   CalendarDays,
   CalendarPlus,
@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
+  ShieldCheck,
   Ticket,
   UserCircle2,
   X,
@@ -22,27 +23,24 @@ const STUDENT_LINKS = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
   { to: '/events', label: 'Explore Events', icon: Compass },
   { to: '/my-events', label: 'My Events', icon: Ticket },
+  { to: '/opportunities', label: 'Opportunities', icon: Briefcase, end: true },
+  { to: '/opportunities/saved', label: 'Saved Items', icon: Bookmark },
+  { to: '/announcements', label: 'Announcements', icon: Megaphone },
+  { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/profile', label: 'My Profile', icon: UserCircle2 },
   { to: '/', label: 'Home', icon: Home, end: true },
-];
-
-const STUDENT_UPCOMING = [
-  { id: 'internships', title: 'Internships', icon: Briefcase },
-  { id: 'notifications', title: 'Notifications', icon: Bell },
 ];
 
 const ORGANIZER_LINKS = [
   { to: '/organizer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/organizer/events', label: 'My Events', icon: CalendarDays, end: true },
   { to: '/organizer/events/create', label: 'Create Event', icon: CalendarPlus },
+  { to: '/organizer/opportunities', label: 'Opportunities', icon: Briefcase },
   { to: '/events', label: 'Public Feed', icon: Compass },
+  { to: '/announcements', label: 'Announcements', icon: Megaphone },
+  { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/account', label: 'My Account', icon: UserCircle2 },
   { to: '/', label: 'Home', icon: Home, end: true },
-];
-
-const ORGANIZER_UPCOMING = [
-  { id: 'announcements', title: 'Announcements', icon: Megaphone },
-  { id: 'analytics', title: 'Admin Analytics', icon: BarChart3 },
 ];
 
 function SidebarContent({
@@ -54,7 +52,6 @@ function SidebarContent({
 }) {
   const isOrganizer = role === 'organizer' || role === 'admin';
   const links = isOrganizer ? ORGANIZER_LINKS : STUDENT_LINKS;
-  const upcoming = isOrganizer ? ORGANIZER_UPCOMING : STUDENT_UPCOMING;
   const workspaceLabel = isOrganizer ? 'Organizer Workspace' : 'Student Workspace';
 
   return (
@@ -107,30 +104,18 @@ function SidebarContent({
           })}
         </nav>
 
-        <div className="mt-8 border-t border-slate-100 pt-5">
-          <p className="px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-            Upcoming Modules
-          </p>
-          <ul className="mt-2.5 space-y-1" aria-label="Upcoming CampusConnect modules">
-            {upcoming.map((mod) => {
-              const Icon = mod.icon;
-              return (
-                <li
-                  key={mod.id}
-                  className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm text-slate-400"
-                >
-                  <span className="inline-flex items-center gap-2.5 truncate">
-                    {Icon && <Icon className="h-4 w-4 shrink-0 opacity-75" aria-hidden="true" />}
-                    <span className="truncate">{mod.title}</span>
-                  </span>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
-                    Soon
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        {role === 'admin' && (
+          <div className="mt-6 border-t border-slate-100 pt-4">
+            <NavLink
+              to="/admin/dashboard"
+              onClick={onNavigate}
+              className="flex items-center gap-2.5 rounded-xl bg-navy-900 px-3 py-2.5 text-sm font-semibold text-white hover:bg-indigo-900"
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Admin Console</span>
+            </NavLink>
+          </div>
+        )}
       </div>
 
       <div className="border-t border-slate-100 p-3">

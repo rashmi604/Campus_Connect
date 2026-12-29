@@ -1,31 +1,27 @@
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  ArrowRight,
+  Bell,
+  Bookmark,
   Briefcase,
   CalendarDays,
   CheckCircle2,
-  Code2,
   Heart,
+  Megaphone,
   RefreshCw,
   Sparkles,
-  Wrench,
 } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { WelcomeBanner } from '../../components/dashboard/WelcomeBanner';
 import { ProfileCompletionCard } from '../../components/dashboard/ProfileCompletionCard';
 import { StudentProfileCard } from '../../components/dashboard/StudentProfileCard';
 import { QuickActionCard } from '../../components/dashboard/QuickActionCard';
-import { DashboardEmptyState } from '../../components/dashboard/DashboardEmptyState';
 import { LoadingState } from '../../components/common/LoadingState';
 import { Button } from '../../components/common/Button';
 import { useStudentDashboard } from '../../hooks/useStudentDashboard';
-import { formatDisplayDate, UPCOMING_STUDENT_MODULES } from '../../utils/studentValidation';
-
-const UPCOMING_ICON_MAP = {
-  CalendarDays,
-  Code2,
-  Wrench,
-  Briefcase,
-};
+import { formatDisplayDate } from '../../utils/studentValidation';
+import { formatShortDate, PRIORITY_BADGE_STYLES } from '../../utils/platformConstants';
 
 export function StudentDashboardPage() {
   const { dashboard, isLoading, error, refresh } = useStudentDashboard();
@@ -33,6 +29,9 @@ export function StudentDashboardPage() {
   const student = dashboard?.student;
   const profileCompletion = dashboard?.profileCompletion;
   const overview = dashboard?.overview;
+  const upcomingEvents = dashboard?.upcomingEvents || [];
+  const recommendedOpportunities = dashboard?.recommendedOpportunities || [];
+  const recentAnnouncements = dashboard?.recentAnnouncements || [];
 
   const statItems = [
     {
@@ -43,38 +42,37 @@ export function StudentDashboardPage() {
       accent: 'bg-indigo-50 text-indigo-700',
     },
     {
-      label: 'Skills Added',
-      value: String(overview?.totalSkills ?? 0),
-      helper: 'Up to 15 unique skills',
-      icon: Sparkles,
+      label: 'Upcoming Events',
+      value: String(overview?.upcomingEventsCount ?? 0),
+      helper: 'Confirmed event registrations',
+      icon: CalendarDays,
       accent: 'bg-violet-50 text-violet-700',
     },
     {
-      label: 'Interests Added',
-      value: String(overview?.totalInterests ?? 0),
-      helper: 'Up to 15 unique interests',
-      icon: Heart,
-      accent: 'bg-rose-50 text-rose-600',
+      label: 'Saved Opportunities',
+      value: String(overview?.savedOpportunitiesCount ?? 0),
+      helper: 'Bookmarked internships & programs',
+      icon: Bookmark,
+      accent: 'bg-emerald-50 text-emerald-700',
     },
     {
-      label: 'Account Status',
-      value: overview?.accountStatus ? overview.accountStatus : 'active',
-      helper: `Joined ${formatDisplayDate(overview?.createdAt)}`,
-      icon: CalendarDays,
-      accent: 'bg-emerald-50 text-emerald-700',
-      capitalize: true,
+      label: 'Unread Notifications',
+      value: String(overview?.unreadNotificationsCount ?? 0),
+      helper: `${overview?.totalSkills ?? 0} skills · ${overview?.totalInterests ?? 0} interests`,
+      icon: Bell,
+      accent: 'bg-amber-50 text-amber-700',
     },
   ];
 
   return (
     <DashboardLayout
       title="Dashboard Overview"
-      subtitle="Manage your student identity and track profile readiness"
+      subtitle="Manage your student identity, registrations, saved items, and campus updates"
     >
       {isLoading ? (
         <LoadingState
           label="Loading your student dashboard..."
-          description="Fetching your latest profile data from the server"
+          description="Fetching your latest profile and campus activity from the server"
         />
       ) : error ? (
         <div
@@ -115,9 +113,7 @@ export function StudentDashboardPage() {
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </div>
-                  <p
-                    className={`mt-3 font-[var(--font-display)] text-2xl font-bold tracking-[-0.03em] text-navy-900 ${item.capitalize ? 'capitalize' : ''}`}
-                  >
+                  <p className="mt-3 font-[var(--font-display)] text-2xl font-bold tracking-[-0.03em] text-navy-900">
                     {item.value}
                   </p>
                   <p className="mt-1 text-[11px] text-slate-400">{item.helper}</p>
@@ -138,41 +134,141 @@ export function StudentDashboardPage() {
           <QuickActionCard />
 
           <section
-            aria-labelledby="upcoming-modules-heading"
-            className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[var(--shadow-card)]"
+            aria-label="Live campus activity feeds"
+            className="grid gap-6 lg:grid-cols-3"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2
-                  id="upcoming-modules-heading"
-                  className="text-base font-bold tracking-[-0.02em] text-navy-900"
-                >
-                  CampusConnect Roadmap Preview
+            {/* Upcoming Registered Events */}
+            <article className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-subtle)]">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="inline-flex items-center gap-2 text-sm font-bold text-navy-900">
+                  <CalendarDays className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+                  Upcoming Registered Events
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  These modules are planned next and do not display live data yet.
-                </p>
+                <Link to="/my-events" className="text-xs font-semibold text-indigo-700 hover:underline">
+                  View all
+                </Link>
               </div>
-              <span className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold text-indigo-700">
-                Upcoming Modules
-              </span>
-            </div>
+              {upcomingEvents.length === 0 ? (
+                <div className="mt-4 flex flex-1 flex-col items-start justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4">
+                  <p className="text-xs text-slate-500">No upcoming event registrations yet.</p>
+                  <Link
+                    to="/events"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:underline"
+                  >
+                    Browse events <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </div>
+              ) : (
+                <ul className="mt-4 space-y-2.5">
+                  {upcomingEvents.map((reg) => (
+                    <li key={reg.registrationId} className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+                      <Link
+                        to={`/my-events/${reg.registrationId}/ticket`}
+                        className="text-xs font-bold text-navy-900 hover:text-indigo-700"
+                      >
+                        {reg.event.title}
+                      </Link>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        {formatShortDate(reg.event.startDate)} · {reg.event.eventMode}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {UPCOMING_STUDENT_MODULES.map((mod) => (
-                <DashboardEmptyState
-                  key={mod.id}
-                  icon={UPCOMING_ICON_MAP[mod.icon]}
-                  title={mod.title}
-                  description={mod.description}
-                  badge="Coming Soon"
-                />
-              ))}
-            </div>
+            {/* Recommended Opportunities */}
+            <article className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-subtle)]">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="inline-flex items-center gap-2 text-sm font-bold text-navy-900">
+                  <Briefcase className="h-4 w-4 text-violet-600" aria-hidden="true" />
+                  Recommended Opportunities
+                </h2>
+                <Link to="/opportunities" className="text-xs font-semibold text-indigo-700 hover:underline">
+                  Explore
+                </Link>
+              </div>
+              {recommendedOpportunities.length === 0 ? (
+                <div className="mt-4 flex flex-1 flex-col items-start justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4">
+                  <p className="text-xs text-slate-500">No approved opportunities live right now.</p>
+                  <Link
+                    to="/opportunities/saved"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:underline"
+                  >
+                    Saved bookmarks <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </div>
+              ) : (
+                <ul className="mt-4 space-y-2.5">
+                  {recommendedOpportunities.map((opp) => (
+                    <li key={opp.id} className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+                      <Link
+                        to={`/opportunities/${opp.slug}`}
+                        className="text-xs font-bold text-navy-900 hover:text-indigo-700"
+                      >
+                        {opp.title}
+                      </Link>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        {opp.organization} · By {formatShortDate(opp.applicationDeadline)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+
+            {/* Recent Campus Announcements */}
+            <article className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-subtle)]">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="inline-flex items-center gap-2 text-sm font-bold text-navy-900">
+                  <Megaphone className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  Recent Announcements
+                </h2>
+                <Link to="/announcements" className="text-xs font-semibold text-indigo-700 hover:underline">
+                  All notices
+                </Link>
+              </div>
+              {recentAnnouncements.length === 0 ? (
+                <div className="mt-4 flex flex-1 flex-col items-start justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4">
+                  <p className="text-xs text-slate-500">No announcements published yet.</p>
+                </div>
+              ) : (
+                <ul className="mt-4 space-y-2.5">
+                  {recentAnnouncements.map((item) => (
+                    <li key={item.id} className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${PRIORITY_BADGE_STYLES[item.priority] || PRIORITY_BADGE_STYLES.Normal}`}
+                        >
+                          {item.priority}
+                        </span>
+                        <span className="text-[10px] text-slate-400">
+                          {formatShortDate(item.publishedAt)}
+                        </span>
+                      </div>
+                      <Link
+                        to={`/announcements/${item.slug}`}
+                        className="mt-1 block text-xs font-bold text-navy-900 hover:text-indigo-700"
+                      >
+                        {item.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
           </section>
 
-          <p className="text-right text-[11px] text-slate-400">
-            Last profile update: {formatDisplayDate(overview?.profileUpdatedAt || overview?.createdAt)}
+          <p className="flex items-center justify-end gap-3 text-[11px] text-slate-400">
+            <span className="inline-flex items-center gap-1">
+              <Sparkles className="h-3 w-3" aria-hidden="true" /> {overview?.totalSkills ?? 0} skills
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Heart className="h-3 w-3" aria-hidden="true" /> {overview?.totalInterests ?? 0} interests
+            </span>
+            <span>
+              Last profile update: {formatDisplayDate(overview?.profileUpdatedAt || overview?.createdAt)}
+            </span>
           </p>
         </>
       )}

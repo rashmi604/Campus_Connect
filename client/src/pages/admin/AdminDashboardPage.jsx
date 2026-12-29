@@ -4,7 +4,7 @@ import {
   Briefcase,
   CalendarDays,
   CheckCircle2,
-  ClipboardClock,
+  Clock,
   GraduationCap,
   RefreshCw,
   ShieldCheck,
@@ -147,7 +147,7 @@ export function AdminDashboardPage() {
               label="Pending Moderation"
               value={kpis?.pendingModeration ?? 0}
               helper="Awaiting admin decision"
-              icon={ClipboardClock}
+              icon={Clock}
               tone={kpis?.pendingModeration > 0 ? 'amber' : 'emerald'}
             />
           </section>
