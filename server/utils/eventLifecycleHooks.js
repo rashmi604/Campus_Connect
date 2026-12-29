@@ -7,10 +7,14 @@ lifecycleBus.setMaxListeners(20);
 
 export const LIFECYCLE_EVENTS = Object.freeze({
   EVENT_PUBLISHED: 'event.published',
+  EVENT_UPDATED: 'event.updated',
   EVENT_CANCELLED: 'event.cancelled',
   REGISTRATION_CONFIRMED: 'registration.confirmed',
   REGISTRATION_CANCELLED: 'registration.cancelled',
   ATTENDANCE_CHECKED_IN: 'attendance.checked_in',
+  OPPORTUNITY_SUBMITTED: 'opportunity.submitted',
+  OPPORTUNITY_MODERATED: 'opportunity.moderated',
+  ANNOUNCEMENT_PUBLISHED: 'announcement.published',
 });
 
 export const emitLifecycleEvent = (eventName, payload) => {
