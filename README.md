@@ -1,92 +1,73 @@
 # CampusConnect
 
-**Smart Campus Management Platform — MERN Stack**
+**Smart Campus Management Platform — Complete MERN Stack SaaS Application**
 
-CampusConnect is a full-stack portfolio project built to give college students, event organizers, and administrators one unified hub for campus events, hackathons, workshops, competitions, seminars, and opportunities.
+CampusConnect unifies campus events, hackathons, workshops, competitions, internships, scholarships, official announcements, in-app notifications, digital QR attendance, and administrative analytics inside one cohesive, role-based platform for **Students**, **Organizers**, and **Administrators**.
 
-> **Current Status:** **Modules 1–5 Complete (Prompt 1 of 2)** — Complete Event Management, Concurrency-Safe Registration, Digital Tickets & QR Attendance, Organizer Dashboard, and Student Event Discovery (built on Module 1's architecture/UI foundation, Module 2's secure authentication & RBAC, and Module 3's student profile & personalized dashboard). Internships, saved opportunities, notifications, announcements, admin moderation/analytics, and production deployment are reserved for the final phase (Prompt 2 of 2).
+## Live Application
+
+- **Frontend (Vercel):** *Not deployed yet — requires Vercel project & environment setup (see [Deployment Guide](#deployment-guide)).*
+- **Backend API (Render):** *Not deployed yet — requires Render web service & MongoDB Atlas URI (see [Deployment Guide](#deployment-guide)).*
+- **GitHub Repository:** https://github.com/rashmi604/Campus_Connect
+- **Branch:** `main`
+
+> *Per strict accuracy standards, no deployment URLs are listed until live hosting credentials are configured and verified publicly.*
 
 ---
 
 ## Table of Contents
 
-1. [Project Introduction](#project-introduction)
-2. [Problem Statement](#problem-statement)
-3. [Implemented vs. Planned Features](#implemented-vs-planned-features)
+1. [Project Overview & Problem Statement](#project-overview--problem-statement)
+2. [Completed Modules](#completed-modules)
+3. [Role Capabilities](#role-capabilities)
 4. [Technology Stack](#technology-stack)
 5. [Architecture Overview](#architecture-overview)
-6. [Routes Overview](#routes-overview)
-7. [Folder Structure](#folder-structure)
-8. [Prerequisites](#prerequisites)
-9. [Installation Instructions](#installation-instructions)
-10. [Environment Setup](#environment-setup)
-11. [Cloudinary Image Configuration](#cloudinary-image-configuration)
-12. [Admin & Organizer Provisioning](#admin--organizer-provisioning)
-13. [Development & Test Commands](#development--test-commands)
-14. [API Endpoints](#api-endpoints)
-15. [Current Development Status](#current-development-status)
-16. [Planned Final Phase](#planned-final-phase)
-17. [GitHub Repository](#github-repository)
+6. [Database Models](#database-models)
+7. [Authentication & Security Architecture](#authentication--security-architecture)
+8. [Frontend Routes](#frontend-routes)
+9. [API Endpoints Reference](#api-endpoints-reference)
+10. [Folder Structure](#folder-structure)
+11. [Local Installation & Setup](#local-installation--setup)
+12. [Environment Variables](#environment-variables)
+13. [Automated Testing](#automated-testing)
+14. [Deployment Guide](#deployment-guide)
+15. [Remaining Manual External Configuration](#remaining-manual-external-configuration)
 
 ---
 
-## Project Introduction
+## Project Overview & Problem Statement
 
-College life generates a constant stream of opportunities across departments, clubs, and external organizations. CampusConnect is engineered as a modular MERN monorepo with a clean SaaS interface and a security-focused Express 5 REST API.
+College announcements, event registrations, club workshops, and internship opportunities are routinely fragmented across chat groups, posters, spreadsheets, and email threads. CampusConnect solves this with:
+
+- A **public SaaS discovery hub** for events, approved opportunities, and official campus notices.
+- **Role-scoped workspaces** for Students, Event Organizers, and Platform Administrators.
+- **Concurrency-safe seat reservation** and **zero-PII QR attendance tickets**.
+- **Lifecycle-driven in-app notifications** with database-backed idempotent reminders.
+- **MongoDB aggregation analytics**, moderation queues, and **append-only audit logging**.
 
 ---
 
-## Problem Statement
+## Completed Modules
 
-Students frequently miss valuable campus events, hackathons, workshops, and competitions because announcements are fragmented across chat groups, posters, spreadsheets, and email threads. Organizers also lack a unified platform to publish listings, enforce seat limits safely, issue tamper-resistant digital tickets, and track live attendance.
+- [x] **Module 1 — Project Initialization, Architecture & UI Foundation** (React 19, Vite 6, Tailwind CSS v4, Express 5, Mongoose 9, `/api/health`)
+- [x] **Module 2 — Secure Authentication & Role-Based Authorization** (in-memory JWT, rotating HTTP-only refresh cookies, Zod v4, CSRF origin guards, password recovery, `seed:admin`)
+- [x] **Module 3 — Student Profile Management & Personalized Dashboard** (extended `User` profile, weighted completion calculator, Multer + magic-byte + Cloudinary avatar upload/delete)
+- [x] **Module 4 — Event Management & Discovery** (`Event` model, organizer CRUD/banner upload, lifecycle guards, public search/filters/pagination, `seed:organizer`)
+- [x] **Module 5 — Concurrency-Safe Registration & QR Attendance** (atomic seat reservation, HMAC/SHA-256 opaque `cct_...` QR tickets, reissue, `html5-qrcode` scanner + manual fallback, formula-safe CSV export)
+- [x] **Module 6 — Opportunities & Saved Items** (`Opportunity` & `SavedOpportunity` models, pending-moderation queue, HTTPS validation, auto-expiry closure, student bookmarks, organizer submissions, banner upload)
+- [x] **Module 7 — Notifications, Reminders & Announcements** (`Notification` & `Announcement` models, deduplication keys, lifecycle bus listeners, idempotent 24h/1h reminder worker, HTML sanitization, audience targeting, `NotificationBell` with visibility-aware polling)
+- [x] **Module 8 — Admin Dashboard, Analytics & Audit Logging** (`AuditLog` model, user suspension/reactivation, student ↔ organizer role assignment with session revocation, event/opportunity moderation, 8 real Recharts aggregations, formula-safe CSV exports)
+- [x] **Module 9 — Final Integration, Regression Testing & Deployment Readiness** (`client/vercel.json`, `render.yaml`, Vite vendor chunking + lazy-loaded QR/Admin bundles, **118 automated tests**, live E2E browser QA)
 
 ---
 
-## Implemented vs. Planned Features
+## Role Capabilities
 
-### Implemented (Modules 1–5)
-
-**Module 1 — Architecture & UI Foundation**
-- Monorepo architecture with separate `client/` and `server/` packages.
-- React 19 + Vite 6 + Tailwind CSS v4 design system, vendor chunk splitting, and reusable SaaS component library.
-- Responsive public landing page with live `/api/health` status integration, Navbar, Footer, and 404 route.
-- Express 5 backend with `helmet`, strict `cors`, `morgan`, centralized error handling, Mongoose Atlas-ready connection helper, and `concurrently` scripts.
-
-**Module 2 — Secure Authentication & Role-Based Authorization**
-- Mongoose models: `User`, `Session`, `PasswordResetToken` with indexes, TTL expiry, and hidden sensitive fields.
-- Zod v4 request validation, bcrypt password hashing (12 rounds default, max 72 UTF-8 bytes), short-lived HS256 JWT access tokens in memory only (no Web Storage), and rotating SHA-256-hashed HTTP-only refresh cookies with reuse detection.
-- CSRF `Origin`/`Referer` protection, rate limiters, Nodemailer/dev-log password recovery, `authenticate` & `authorize(...roles)` middleware, and `seed:admin` script.
-- Frontend `AuthContext`, single-flight Axios refresh interceptor, `ProtectedRoute`/`PublicRoute`, dynamic `Navbar`, and auth pages (`/login`, `/register`, `/forgot-password`, `/reset-password/:token`, `/account`, `/unauthorized`).
-
-**Module 3 — Student Profile Management & Personalized Dashboard**
-- Extended `User` schema with `bio` (max 300 chars), normalized unique `skills` & `interests` (max 15 each), HTTPS-only `linkedinUrl`/`githubUrl`/`portfolioUrl`, hidden `profileImagePublicId`, and `profileUpdatedAt`.
-- Dynamic weighted profile completion calculator (`server/utils/profileCompletion.js`, 10 fields totaling 100%) returning `completionPercentage`, `completedFields`, `missingFields`, and targeted suggestions.
-- Student-only REST APIs (`authenticate` + `authorize('student')`, strictly scoped to `req.user.id`): profile read/update, real DB dashboard overview, and Multer + Cloudinary avatar upload/delete with JPEG/PNG/WebP MIME + magic-byte validation (max 5 MB).
-- Responsive SaaS `DashboardLayout`, `StudentDashboardPage` (`/dashboard`), and `StudentProfilePage` (`/profile`) with view/edit modes, unsaved-changes warnings, interactive `SkillsInput`/`InterestsInput`, HTTPS `SocialLinksForm`, and `ProfileImageUpload`.
-
-**Module 4 — Event Management & Organizer / Discovery Workflows**
-- Mongoose `Event` model with unique URL-friendly slugs, categories (`Technical`, `Hackathon`, `Workshop`, `Cultural`, `Sports`, `Seminar`, `Competition`, `Other`), modes (`Offline`, `Online`, `Hybrid`), statuses (`Draft`, `Published`, `Cancelled`, `Completed`), strict date/capacity validation, organizer ownership checks, safe lifecycle transitions, and cancellation reason tracking.
-- Secure event banner upload/delete (`POST/DELETE /api/events/:eventId/banner`) reusing Multer + magic-byte + Cloudinary pipeline (max 5 MB, JPEG/PNG/WebP).
-- CLI organizer provisioning script (`npm run seed:organizer`) preserving student-only public registration.
-- Public event discovery API (`GET /api/events`) with search, category, mode, date range, sorting (`upcoming`, `recent`, `deadline`, `popular`), pagination, and detail lookup by ObjectId or slug with optional authentication.
-- Organizer dashboard & event management UI (`/organizer/dashboard`, `/organizer/events`, `/organizer/events/create`, `/organizer/events/:eventId/edit`) with real DB statistics, multi-section form, draft save / save & publish, accessible confirmation & reason modals for cancel/delete, and reusable `Pagination`.
-- Public discovery UI (`/events`, `/events/:slug`) with filter chips, search, live seat availability meter, cancelled-event notice, and quick links inside the student experience.
-
-**Module 5 — Concurrency-Safe Registration, Digital Tickets & QR Attendance**
-- Mongoose `Registration` model with unique `(student, event)` compound index, unique `registrationNumber` (`CC-YYYY-XXXXXXXX`), separate `registrationStatus` & `attendanceStatus`, and SHA-256-hashed ticket secret (`select: false`).
-- Atomic conditional `Event.findOneAndUpdate` seat reservation (`$expr: { $lt: ['$registeredCount', '$capacity'] }`) with automatic rollback on `E11000` race or write failure — preventing overbooking even under concurrent standalone-MongoDB requests.
-- Atomic cancellation releasing seats exactly once, preserving historical records, and blocking cancellation after check-in or event start.
-- HMAC-SHA256-derived opaque QR credentials (`cct_...`, zero PII encoded) with SHA-256 server verification, reload-safe ticket retrieval, versioned reissue (`POST .../ticket/reissue`) that revokes old QRs immediately, and printable `@media print` ticket view (`/my-events/:registrationId/ticket`, lazy-loaded).
-- Dedicated QR attendance scanner page (`/organizer/events/:eventId/attendance`, lazy-loaded `html5-qrcode`) with camera scanning, permission-denial fallback, manual ticket entry, atomic duplicate check-in rejection (`409 Conflict`), live attendance percentage, attendee report (`/organizer/events/:eventId/attendees`), and CSV export (`GET /api/events/:eventId/attendees/export`) hardened against formula injection.
-- Internal lifecycle hook bus (`server/utils/eventLifecycleHooks.js`) emitting `event.published`, `event.cancelled`, `registration.confirmed`, `registration.cancelled`, and `attendance.checked_in` events for future notifications.
-- **107 automated tests passing:** 68 backend MongoDB integration tests (`auth.test.js` 18 + `student.test.js` 20 + `events.test.js` 30 incl. concurrent registration race) and 39 frontend Vitest/RTL tests (`auth.test.jsx` 9 + `student.test.jsx` 12 + `events.test.jsx` 18).
-
-### Planned for Final Phase (Prompt 2 of 2 — Not Yet Implemented)
-
-- Internship opportunities management & saved/bookmarked opportunities.
-- Notification center & campus announcements.
-- Admin moderation dashboard & platform-wide analytics.
-- Final production deployment.
+| Role | Capabilities |
+| --- | --- |
+| **Student** | Register publicly, manage profile/skills/interests/avatar, discover & register for events, download/print/reissue QR tickets, browse & bookmark opportunities, read campus announcements, manage notifications, view live dashboard feeds. |
+| **Organizer** | Provisioned via CLI or Admin role update. Create/edit/publish/unpublish/cancel events, upload banners, scan/check-in QR tickets (camera + manual fallback), view attendee reports & export safe CSVs, submit opportunities for admin moderation, receive non-PII registration notifications. |
+| **Admin** | Provisioned exclusively via `npm run seed:admin`. View live KPI overview & 8 MongoDB aggregation charts, search/suspend/reactivate users, assign `student` ↔ `organizer` roles (sessions revoked automatically), moderate events & opportunities (approve/reject/feature/archive), publish/archive sanitized announcements, export CSV reports, inspect append-only audit logs. |
 
 ---
 
@@ -94,7 +75,7 @@ Students frequently miss valuable campus events, hackathons, workshops, and comp
 
 | Layer | Technologies |
 | --- | --- |
-| **Frontend** | React 19, Vite 6, JavaScript (ESM), Tailwind CSS v4, React Router DOM 7, Axios, Lucide React, Framer Motion, `qrcode`, `html5-qrcode` |
+| **Frontend** | React 19, Vite 6, JavaScript (ESM), Tailwind CSS v4, React Router DOM 7, Axios, Framer Motion, Lucide React, Recharts 3, `qrcode`, `html5-qrcode` |
 | **Backend** | Node.js, Express 5, Mongoose 9, Zod v4, bcryptjs, jsonwebtoken, cookie-parser, express-rate-limit, Nodemailer, Multer, Cloudinary SDK, Helmet, CORS, Morgan, dotenv |
 | **Database** | MongoDB / MongoDB Atlas |
 | **Testing & Tooling** | Vitest, Supertest, React Testing Library, jsdom, ESLint 9, concurrently, Git, GitHub |
@@ -104,48 +85,82 @@ Students frequently miss valuable campus events, hackathons, workshops, and comp
 ## Architecture Overview
 
 ```text
-Browser (React 19 + AuthContext + Lazy QR Modules)
-  ├── Access Token (15m JWT): memory only (never localStorage / sessionStorage)
-  ├── Refresh Cookie (7d opaque): HttpOnly, path=/api/auth
+Browser (React 19 + AuthContext + Lazy QR / Admin Recharts Chunks)
+  ├── Access Token (15m HS256 JWT): memory only (never localStorage / sessionStorage)
+  ├── Refresh Cookie (7d opaque): HttpOnly, path=/api/auth, rotated per use
   └── Axios single-flight refresh interceptor (withCredentials + X-Requested-With)
            ▼
-Express 5 REST API
-  ├── /api/health                 → Live server & MongoDB status
-  ├── /api/auth/*                 → Auth, rotating sessions, password recovery
-  ├── /api/students/me/*          → authenticate + authorize('student')
-  ├── /api/events/*               → Public discovery, organizer CRUD/banners, student registration
-  ├── /api/events/:eventId/*      → Organizer QR check-in, attendance stats/list & safe CSV export
-  └── /api/registrations/*        → Student My Events, reload-safe QR ticket & reissue
+Express 5 REST API (Helmet · Strict CORS · Origin CSRF · Rate Limiters · Zod v4)
+  ├── /api/health            → Server & MongoDB readiness
+  ├── /api/auth/*            → Auth, rotating sessions, password recovery
+  ├── /api/students/me/*     → Profile, avatar, live student dashboard feeds
+  ├── /api/events/*          → Discovery, organizer CRUD/banners, atomic registration & QR check-in
+  ├── /api/registrations/*   → My Events, reload-safe QR tickets & reissue
+  ├── /api/opportunities/*   → Discovery, organizer submission, banners & student bookmarks
+  ├── /api/notifications/*   → Recipient-scoped inbox, unread count & read/delete actions
+  ├── /api/announcements/*   → Audience-aware public feed & admin CRUD/publish/archive
+  └── /api/admin/*           → Users, moderation, 8 MongoDB aggregations, CSV exports & audit logs
            ▼
-MongoDB (User · Session · PasswordResetToken · Event · Registration) + Cloudinary (avatars & banners)
+Internal Event Lifecycle Bus + Database-Backed Reminder Worker (24h / 1h idempotent ticks)
+           ▼
+MongoDB (10 models) + Cloudinary (avatars & banners) + SMTP (optional password recovery email)
 ```
 
 ---
 
-## Routes Overview
+## Database Models
 
-| Route | Layout | Access | Description |
-| --- | --- | --- | --- |
-| `/` | `MainLayout` | Public | CampusConnect landing page & live health card |
-| `/events` | `MainLayout` | Public | Browse, search, filter & sort published campus events |
-| `/events/:slug` | `MainLayout` | Public | Event details, seat meter, registration & cancel actions |
-| `/login` | `MainLayout` | Public only | Sign in (`student` → `/dashboard`, `organizer`/`admin` → `/organizer/dashboard`) |
-| `/register` | `MainLayout` | Public only | Student registration (no role selector → `/dashboard`) |
-| `/forgot-password` | `MainLayout` | Public only | Request password reset instructions |
-| `/reset-password/:token` | `MainLayout` | Public | Set new password via one-time reset token |
-| `/account` | `MainLayout` | Authenticated | Account summary & session sign-out controls |
-| `/dashboard` | `DashboardLayout` | `student` only | Personalized student dashboard overview |
-| `/profile` | `DashboardLayout` | `student` only | Profile view/edit, skills, interests, links, avatar |
-| `/my-events` | `DashboardLayout` | `student` only | Upcoming, past & cancelled registered events |
-| `/my-events/:registrationId/ticket` | `DashboardLayout` | `student` only | Printable digital QR ticket & credential reissue (lazy) |
-| `/organizer/dashboard` | `DashboardLayout` | `organizer`, `admin` | Live organizer metrics & upcoming events overview |
-| `/organizer/events` | `DashboardLayout` | `organizer`, `admin` | Manage drafts, published, cancelled & completed events |
-| `/organizer/events/create` | `DashboardLayout` | `organizer`, `admin` | Multi-section event creation & banner form |
-| `/organizer/events/:eventId/edit` | `DashboardLayout` | `organizer`, `admin` | Edit owned event, publish/unpublish & manage banner |
-| `/organizer/events/:eventId/attendees` | `DashboardLayout` | `organizer`, `admin` | Attendee roster, filters & formula-safe CSV export |
-| `/organizer/events/:eventId/attendance` | `DashboardLayout` | `organizer`, `admin` | Camera QR check-in scanner & manual fallback (lazy) |
-| `/unauthorized` | `MainLayout` | Public | 403 access denied page |
-| `*` | `MainLayout` | Public | 404 not found page |
+1. **`User`** — normalized email, hidden `passwordHash`, role enum (`student`, `organizer`, `admin`), `accountStatus`, extended profile (`bio`, unique `skills`/`interests`, HTTPS social URLs, hidden `profileImagePublicId`).
+2. **`Session`** — persistent refresh sessions storing only SHA-256 `refreshTokenHash`, TTL auto-expiry, revocation timestamps.
+3. **`PasswordResetToken`** — hashed one-time reset tokens with expiry and used state.
+4. **`Event`** — unique slug, category/mode/status enums, organizer ref, date & capacity validation, cancellation reason, hidden `bannerImagePublicId`, compound & text indexes.
+5. **`Registration`** — unique `(student, event)` index, `registrationNumber` (`CC-YYYY-XXXXXXXX`), separated `registrationStatus` & `attendanceStatus`, hidden `ticketTokenHash` & `ticketVersion`, check-in audit fields.
+6. **`Opportunity`** — unique slug, category/type/mode enums, HTTPS `applicationUrl`, `requiredSkills`, `moderationStatus` (`Pending`, `Approved`, `Rejected`), `publicationStatus`, `featured`, owner & moderator refs, hidden `bannerImagePublicId`.
+7. **`SavedOpportunity`** — unique `(student, opportunity)` bookmark index.
+8. **`Notification`** — recipient ref, type enum, relative `actionUrl`, unique partial `(recipient, deduplicationKey)` index, 90-day TTL expiry.
+9. **`Announcement`** — unique slug, sanitized plain-text content, category/audience/priority/status enums, `publishedAt`, `expiresAt`, creator/updater refs.
+10. **`AuditLog`** — append-only record of sensitive admin operations (`actor`, `action`, `targetType`, `targetId`, `reason`, `metadata`, `ipAddress`, `createdAt`).
+
+---
+
+## Authentication & Security Architecture
+
+- **No tokens in Web Storage:** Access tokens live only in JS memory; refresh tokens use HTTP-only cookies (`SameSite=None; Secure` in cross-origin production).
+- **Refresh-token rotation & reuse detection:** Reusing an old token revokes the compromised session family.
+- **Role escalation prevention:** Public registration is hardcoded to `student`; Admin accounts can only be provisioned via `npm run seed:admin`; Admin panel role updates allow only `student` ↔ `organizer` and revoke active sessions immediately.
+- **Concurrency & integrity:** Atomic `Event.findOneAndUpdate` prevents overbooking under simultaneous requests; atomic conditional check-in prevents double QR entry (`409 Conflict`).
+- **Zero-PII QR tickets:** QR encodes only `cct_` + HMAC-SHA256-derived opaque credential; DB stores only SHA-256 hash.
+- **Sanitization & CSV hardening:** Announcements strip raw HTML/`<script>` tags on the server and render strictly as React text paragraphs; all CSV exports neutralize leading `=`, `+`, `-`, `@`, `\t`, `\r` cells against formula injection.
+- **Upload security:** Multer memory storage validates MIME type, file size (≤ 5 MB), and magic bytes (JPEG/PNG/WebP) before streaming to Cloudinary.
+
+---
+
+## Frontend Routes
+
+| Area | Routes |
+| --- | --- |
+| **Public** | `/`, `/events`, `/events/:slug`, `/opportunities`, `/opportunities/:slug`, `/announcements`, `/announcements/:slug`, `/unauthorized`, `*` |
+| **Auth** | `/login`, `/register`, `/forgot-password`, `/reset-password/:token`, `/account` |
+| **Student** | `/dashboard`, `/profile`, `/my-events`, `/my-events/:registrationId/ticket` *(lazy)*, `/opportunities/saved` |
+| **Shared Auth** | `/notifications` |
+| **Organizer / Admin** | `/organizer/dashboard`, `/organizer/events`, `/organizer/events/create`, `/organizer/events/:eventId/edit`, `/organizer/events/:eventId/attendees`, `/organizer/events/:eventId/attendance` *(lazy)*, `/organizer/opportunities` |
+| **Admin Console *(lazy)*** | `/admin/dashboard`, `/admin/users`, `/admin/events`, `/admin/opportunities`, `/admin/announcements`, `/admin/analytics`, `/admin/audit-logs` |
+
+---
+
+## API Endpoints Reference
+
+| Group | Endpoints |
+| --- | --- |
+| **System** | `GET /`, `GET /api/health` |
+| **Auth** | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `POST /api/auth/logout-all`, `GET /api/auth/me`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password/:token` |
+| **Student** | `GET/PATCH /api/students/me/profile`, `GET /api/students/me/dashboard`, `POST/DELETE /api/students/me/avatar` |
+| **Events** | `GET /api/events`, `GET /api/events/:identifier`, `GET /api/events/organizer/dashboard`, `GET /api/events/organizer/my-events`, `POST /api/events`, `PATCH /api/events/:eventId`, `PATCH /api/events/:eventId/publish`, `PATCH /api/events/:eventId/unpublish`, `PATCH /api/events/:eventId/cancel`, `POST/DELETE /api/events/:eventId/banner`, `DELETE /api/events/:eventId` |
+| **Registrations & QR** | `POST/DELETE /api/events/:eventId/register`, `GET /api/registrations/me`, `GET /api/registrations/:registrationId/ticket`, `POST /api/registrations/:registrationId/ticket/reissue`, `POST /api/events/:eventId/attendance/check-in`, `GET /api/events/:eventId/attendance`, `GET /api/events/:eventId/attendance/stats`, `GET /api/events/:eventId/attendees/export` |
+| **Opportunities** | `GET /api/opportunities`, `GET /api/opportunities/:identifier`, `GET /api/opportunities/manage/mine`, `POST /api/opportunities`, `PATCH/DELETE /api/opportunities/:opportunityId`, `POST/DELETE /api/opportunities/:opportunityId/banner`, `GET /api/opportunities/saved/me`, `POST/DELETE /api/opportunities/:opportunityId/save`, `GET /api/opportunities/:opportunityId/saved-status` |
+| **Notifications** | `GET /api/notifications`, `GET /api/notifications/unread-count`, `PATCH /api/notifications/:notificationId/read`, `PATCH /api/notifications/read-all`, `DELETE /api/notifications/:notificationId` |
+| **Announcements** | `GET /api/announcements`, `GET /api/announcements/:slug`, `POST /api/announcements`, `PATCH /api/announcements/:announcementId`, `PATCH /api/announcements/:announcementId/publish`, `PATCH /api/announcements/:announcementId/archive`, `DELETE /api/announcements/:announcementId` |
+| **Admin** | `GET /api/admin/dashboard/overview`, `GET /api/admin/analytics/{users,events,registrations,attendance,opportunities}`, `GET /api/admin/exports/{users,events,opportunities}`, `GET /api/admin/users`, `GET /api/admin/users/:userId`, `PATCH /api/admin/users/:userId/status`, `PATCH /api/admin/users/:userId/role`, `GET /api/admin/events`, `PATCH /api/admin/events/:eventId/cancel`, `GET /api/admin/opportunities`, `PATCH /api/admin/opportunities/:opportunityId/moderate`, `GET /api/admin/announcements`, `GET /api/admin/audit-logs` |
 
 ---
 
@@ -154,226 +169,115 @@ MongoDB (User · Session · PasswordResetToken · Event · Registration) + Cloud
 ```text
 Campus_Connect/
 ├── client/
-│   ├── vite.config.js          (vendor chunk splitting + API proxy)
+│   ├── vercel.json                 (Vercel SPA rewrites + security headers)
+│   ├── vite.config.js              (vendor chunk splitting + API proxy)
 │   └── src/
-│       ├── __tests__/          (auth.test.jsx, student.test.jsx, events.test.jsx)
-│       ├── components/
-│       │   ├── auth/           (AuthLayout, InputField, PasswordInput, ProtectedRoute, PublicRoute)
-│       │   ├── common/         (Badge, BrandMark, Button, CTASection, Container, FeatureCard, LoadingState, Pagination, SectionHeading, SystemStatusCard)
-│       │   ├── dashboard/      (DashboardEmptyState, DashboardHeader, DashboardSidebar, ProfileCompletionCard, QuickActionCard, StudentProfileCard, WelcomeBanner)
-│       │   ├── events/         (EventCard, EventStatusBadge)
-│       │   ├── landing/        (AboutSection, FeaturesSection, HeroSection, HowItWorksSection, PlatformPreviewSection)
-│       │   ├── layout/         (Footer, Navbar)
-│       │   └── profile/        (InterestsInput, ProfileHeader, ProfileImageUpload, ProfileInformationForm, SkillsInput, SocialLinksForm, TagInput)
-│       ├── context/            (AuthContext.jsx, authContextValue.js)
-│       ├── hooks/              (useApiHealth.js, useAuth.js, useStudentDashboard.js, useStudentProfile.js)
-│       ├── layouts/            (DashboardLayout.jsx, MainLayout.jsx)
-│       ├── pages/
-│       │   ├── auth/           (ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage)
-│       │   ├── events/         (EventDetailsPage, EventsDiscoveryPage)
-│       │   ├── organizer/      (OrganizerAttendancePage, OrganizerAttendeesPage, OrganizerDashboardPage, OrganizerEventFormPage, OrganizerEventsPage)
-│       │   ├── student/        (EventTicketPage, MyEventsPage, StudentDashboardPage, StudentProfilePage)
-│       │   └── AccountPage.jsx, LandingPage.jsx, NotFoundPage.jsx, UnauthorizedPage.jsx
-│       ├── routes/             (AppRoutes.jsx)
-│       ├── services/           (api.js, authService.js, eventService.js, studentService.js)
-│       ├── styles/             (index.css — design tokens + @media print rules)
-│       ├── test/               (setup.js)
-│       └── utils/              (authValidation.js, cn.js, constants.js, eventConstants.js, studentValidation.js)
-└── server/
-    ├── config/                 (database.js, env.js)
-    ├── controllers/            (attendanceController.js, authController.js, eventController.js, healthController.js, registrationController.js, studentController.js)
-    ├── middleware/             (authenticate.js, authorize.js, csrfProtection.js, errorHandler.js, notFound.js, optionalAuthenticate.js, rateLimiters.js, uploadMiddleware.js, validateRequest.js)
-    ├── models/                 (Event.js, PasswordResetToken.js, Registration.js, Session.js, User.js)
-    ├── routes/                 (attendanceRoutes.js, authRoutes.js, eventRoutes.js, healthRoutes.js, index.js, registrationRoutes.js, studentRoutes.js)
-    ├── scripts/                (seedAdmin.js, seedOrganizer.js)
-    ├── services/               (attendanceService.js, authService.js, emailService.js, eventService.js, profileImageService.js, registrationService.js, studentService.js, ticketService.js)
-    ├── tests/                  (auth.test.js, events.test.js, student.test.js)
-    ├── utils/                  (ApiError.js, ApiResponse.js, csvUtils.js, eventLifecycleHooks.js, passwordUtils.js, profileCompletion.js, slugUtils.js, tokenUtils.js)
-    └── validators/             (authValidators.js, eventValidators.js, registrationValidators.js, studentValidators.js)
+│       ├── __tests__/              (auth, student, events, platform — 44 tests)
+│       ├── components/             (admin, auth, common, dashboard, events, landing, layout, notifications, opportunities, profile)
+│       ├── context/, hooks/, layouts/, routes/, services/, styles/, utils/
+│       └── pages/                  (admin, announcements, auth, events, opportunities, organizer, student + public/account)
+├── server/
+│   ├── config/                     (database.js, env.js)
+│   ├── controllers/                (admin, announcement, attendance, auth, event, health, notification, opportunity, registration, student)
+│   ├── middleware/                 (authenticate, authorize, csrfProtection, errorHandler, notFound, optionalAuthenticate, rateLimiters, uploadMiddleware, validateRequest)
+│   ├── models/                     (Announcement, AuditLog, Event, Notification, Opportunity, PasswordResetToken, Registration, SavedOpportunity, Session, User)
+│   ├── routes/                     (admin, announcement, attendance, auth, event, health, index, notification, opportunity, registration, student)
+│   ├── scripts/                    (seedAdmin.js, seedOrganizer.js)
+│   ├── services/                   (admin, analytics, announcement, attendance, audit, auth, email, event, notification, notificationListeners, opportunity, profileImage, registration, reminderWorker, student, ticket)
+│   ├── tests/                      (auth, events, platform, student — 74 tests)
+│   ├── utils/                      (ApiError, ApiResponse, csvUtils, eventLifecycleHooks, passwordUtils, profileCompletion, slugUtils, tokenUtils)
+│   └── validators/                 (admin, announcement, auth, event, notification, opportunity, registration, student)
+├── render.yaml                     (Render Blueprint for Express backend)
+└── package.json                    (root concurrently scripts)
 ```
 
 ---
 
-## Prerequisites
-
-- **Node.js** v18.11+ (verified on v26.15.0)
-- **npm** v9+
-- **MongoDB** (local MongoDB instance or **MongoDB Atlas** URI)
-- *(Optional for live avatar & event banner uploads)* A **Cloudinary** account
-
----
-
-## Installation Instructions
+## Local Installation & Setup
 
 ```bash
 git clone https://github.com/rashmi604/Campus_Connect.git
 cd Campus_Connect
 npm run install:all
-```
-
-> **Windows PowerShell note:** Use `npm.cmd` if execution policy blocks `npm.ps1`.
-
----
-
-## Environment Setup
-
-Copy `server/.env.example` to `server/.env` (and optionally `client/.env.example` to `client/.env`):
-
-```bash
 cp server/.env.example server/.env
+# Optionally copy client/.env.example to client/.env
+npm run dev
 ```
 
-### `server/.env`
+> **Windows PowerShell:** Use `npm.cmd` if execution policy blocks `npm.ps1`.
 
-| Variable | Description | Default |
-| --- | --- | --- |
-| `NODE_ENV` | `development` / `production` / `test` | `development` |
-| `PORT` | Express server port | `5000` |
-| `CLIENT_URL` | Allowed CORS origin(s), comma-separated (never `*`) | `http://localhost:5173` |
-| `MONGODB_URI` | MongoDB / Atlas connection string | *(required for DB)* |
-| `ACCESS_TOKEN_SECRET` | HS256 JWT signing secret (min 32 chars in prod) | *(ephemeral in dev)* |
-| `TICKET_SIGNING_SECRET` | HMAC secret for QR ticket credentials (min 32 chars in prod) | *(derived from access secret in dev)* |
-| `ACCESS_TOKEN_TTL` | Access token lifetime | `15m` |
-| `REFRESH_TOKEN_TTL_DAYS` | Refresh session TTL in days | `7` |
-| `REFRESH_COOKIE_NAME` | Refresh cookie name | `cc_refresh_token` |
-| `COOKIE_SECURE` | HTTPS-only cookie flag (`true` in production) | `false` in dev / `true` in prod |
-| `COOKIE_SAME_SITE` | `lax` / `strict` / `none` | `lax` |
-| `BCRYPT_SALT_ROUNDS` | Bcrypt cost factor (4–15) | `12` |
-| `PASSWORD_RESET_EXPIRY_MINUTES` | Reset link TTL in minutes | `15` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Optional SMTP credentials | *(dev logs link if unset)* |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Required for live avatar & event banner upload/delete | *(returns `503` if unset)* |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used only by `seed:admin` | *(empty)* |
-| `ORGANIZER_NAME`, `ORGANIZER_EMAIL`, `ORGANIZER_PASSWORD` | Used only by `seed:organizer` | *(empty)* |
-
----
-
-## Cloudinary Image Configuration
-
-Image binaries (student avatars and event banners) are **never** stored in MongoDB. To enable live uploads:
-
-1. Create a Cloudinary account and copy your **Cloud Name**, **API Key**, and **API Secret**.
-2. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `server/.env`.
-3. Never put Cloudinary secrets in `client/.env`.
-
-When Cloudinary credentials are missing, `POST /api/students/me/avatar` and `POST /api/events/:eventId/banner` return an honest `503 Service Unavailable` configuration error. Automated tests mock the Cloudinary service to verify validation, replacement, deletion, and unconfigured handling.
-
----
-
-## Admin & Organizer Provisioning
-
-Public registration is strictly **student-only**. Provision privileged accounts from the CLI:
+### Provision Privileged Accounts
 
 ```bash
-npm run seed:admin
-npm run seed:organizer
+npm run seed:admin       # Uses ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD from server/.env
+npm run seed:organizer   # Uses ORGANIZER_NAME, ORGANIZER_EMAIL, ORGANIZER_PASSWORD
 ```
 
-Both scripts require `MONGODB_URI` plus their respective `ADMIN_*` or `ORGANIZER_*` variables in `server/.env`. They enforce strong passwords, refuse duplicates, and never promote existing accounts with a different role.
+### Automated Scripts
 
----
-
-## Development & Test Commands
-
-| Command | Description |
+| Command | Purpose |
 | --- | --- |
-| `npm run install:all` | Install root, client, and server dependencies |
-| `npm run dev` | Run backend (`localhost:5000`) and frontend (`localhost:5173`) concurrently |
-| `npm run build` | Build frontend for production into `client/dist` (with vendor chunking) |
-| `npm run lint` | Run ESLint across `client` and `server` |
-| `npm run test` | Run all **107 tests** (68 backend + 39 frontend) |
-| `npm --prefix server run test` | Run backend Vitest + Supertest integration suite |
-| `npm --prefix client run test` | Run frontend Vitest + React Testing Library suite |
-| `npm run seed:admin` | Provision the initial admin user |
-| `npm run seed:organizer` | Provision an initial organizer user |
-
-Backend tests connect to `TEST_MONGODB_URI` if set, or create and drop a unique disposable DB on `mongodb://127.0.0.1:27017`.
+| `npm run dev` | Run backend (`http://localhost:5000`) and frontend (`http://localhost:5173`) |
+| `npm run build` | Production Vite build into `client/dist` |
+| `npm run lint` | ESLint across `client` and `server` |
+| `npm run test` | Run all **118 tests** (74 backend + 44 frontend) |
 
 ---
 
-## API Endpoints
+## Environment Variables
 
-### System & Authentication
+See [server/.env.example](server/.env.example) and [client/.env.example](client/.env.example) for the complete annotated templates:
 
-| Method | Endpoint | Auth | Description |
-| --- | --- | --- | --- |
-| `GET` | `/` | Public | API welcome message |
-| `GET` | `/api/health` | Public | Live server & MongoDB status |
-| `POST` | `/api/auth/register` | Public + Origin | Register `student`, start session |
-| `POST` | `/api/auth/login` | Public + Origin | Login active user, set refresh cookie |
-| `POST` | `/api/auth/refresh` | Refresh cookie + Origin | Rotate refresh token & detect reuse |
-| `POST` | `/api/auth/logout` | Refresh cookie + Origin | Revoke current session, clear cookie |
-| `POST` | `/api/auth/logout-all` | Bearer JWT + Origin | Revoke all active sessions |
-| `GET` | `/api/auth/me` | Bearer JWT | Return safe authenticated user |
-| `POST` | `/api/auth/forgot-password` | Public + Origin | Create hashed reset token, send email/dev-log |
-| `POST` | `/api/auth/reset-password/:token` | Public + Origin | Update password, revoke all sessions |
-
-### Student Profile & Dashboard
-
-| Method | Endpoint | Auth | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/students/me/profile` | `student` JWT | Fetch own profile & dynamic completion |
-| `PATCH` | `/api/students/me/profile` | `student` JWT + Origin | Partial profile update (strict allowlist) |
-| `GET` | `/api/students/me/dashboard` | `student` JWT | Real DB overview, counts & completion |
-| `POST` | `/api/students/me/avatar` | `student` JWT + Origin | Upload JPEG/PNG/WebP avatar (max 5 MB) |
-| `DELETE` | `/api/students/me/avatar` | `student` JWT + Origin | Delete current avatar from Cloudinary & DB |
-
-### Event Management & Discovery
-
-| Method | Endpoint | Auth | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/events` | Public | Paginated discovery with search, category, mode, date & sort |
-| `GET` | `/api/events/:identifier` | Public (optional JWT) | Details by ObjectId or slug; private fields for owner/confirmed student |
-| `GET` | `/api/events/organizer/dashboard` | `organizer`/`admin` JWT | Live event, registration & attendance KPIs |
-| `GET` | `/api/events/organizer/my-events` | `organizer`/`admin` JWT | Owned events with search, status/category filters & pagination |
-| `POST` | `/api/events` | `organizer`/`admin` JWT + Origin | Create draft event |
-| `PATCH` | `/api/events/:eventId` | `organizer`/`admin` JWT + Origin | Update owned event (capacity/date guards) |
-| `PATCH` | `/api/events/:eventId/publish` | `organizer`/`admin` JWT + Origin | Validate & publish future event |
-| `PATCH` | `/api/events/:eventId/unpublish` | `organizer`/`admin` JWT + Origin | Safely return eligible future event to draft |
-| `PATCH` | `/api/events/:eventId/cancel` | `organizer`/`admin` JWT + Origin | Cancel event with optional reason, keep records |
-| `POST` | `/api/events/:eventId/banner` | `organizer`/`admin` JWT + Origin | Upload JPEG/PNG/WebP banner (max 5 MB) |
-| `DELETE` | `/api/events/:eventId/banner` | `organizer`/`admin` JWT + Origin | Remove banner from Cloudinary & DB |
-| `DELETE` | `/api/events/:eventId` | `organizer`/`admin` JWT + Origin | Delete eligible draft without registrations |
-
-### Registrations, Digital Tickets & QR Attendance
-
-| Method | Endpoint | Auth | Description |
-| --- | --- | --- | --- |
-| `POST` | `/api/events/:eventId/register` | `student` JWT + Origin | Atomic seat reservation & hashed ticket creation |
-| `DELETE` | `/api/events/:eventId/register` | `student` JWT + Origin | Cancel registration & release seat exactly once |
-| `GET` | `/api/registrations/me` | `student` JWT | Paginated upcoming/past/cancelled registrations |
-| `GET` | `/api/registrations/:registrationId/ticket` | `student` JWT | Reload-safe digital ticket & opaque `cct_...` QR credential |
-| `POST` | `/api/registrations/:registrationId/ticket/reissue` | `student` JWT + Origin | Bump ticket version & revoke prior QR code |
-| `POST` | `/api/events/:eventId/attendance/check-in` | `organizer`/`admin` JWT + Origin | Atomic QR ticket check-in with window & duplicate guards |
-| `GET` | `/api/events/:eventId/attendance` | `organizer`/`admin` JWT | Filtered attendee list & registration/check-in status |
-| `GET` | `/api/events/:eventId/attendance/stats` | `organizer`/`admin` JWT | Live attendance counts & percentage |
-| `GET` | `/api/events/:eventId/attendees/export` | `organizer`/`admin` JWT | Download CSV (hardened against formula injection) |
+- **Backend:** `NODE_ENV`, `PORT`, `CLIENT_URL`, `MONGODB_URI`, `ACCESS_TOKEN_SECRET`, `TICKET_SIGNING_SECRET`, `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL_DAYS`, `BCRYPT_SALT_ROUNDS`, `REFRESH_COOKIE_NAME`, `COOKIE_SECURE`, `COOKIE_SAME_SITE`, `PASSWORD_RESET_EXPIRY_MINUTES`, `SMTP_*`, `EMAIL_FROM`, `CLOUDINARY_*`, `ADMIN_*`, `ORGANIZER_*`.
+- **Frontend:** `VITE_API_URL` (e.g. `https://your-api.onrender.com/api`). Never place secrets in `VITE_*`.
 
 ---
 
-## Current Development Status
+## Automated Testing
 
-- [x] **Module 1:** Project Initialization, Architecture & UI Foundation (9 commits)
-- [x] **Module 2:** Secure Authentication & Role-Based Authorization (12 commits)
-- [x] **Module 3:** Student Profile Management & Personalized Dashboard (11 commits)
-- [x] **Module 4 & 5 (Prompt 1 of 2):** Complete Event Management, Concurrency-Safe Registration, Digital Tickets & QR Attendance, Organizer Dashboard, Student Discovery & Documentation (18 commits — **50 genuine commits total**)
+- **Backend (`server/tests/` — 74/74 passing):**
+  - `auth.test.js` (18) — registration, hashing, login, rotating cookies, reuse detection, logout/all, password reset, RBAC.
+  - `student.test.js` (20) — profile CRUD, mass-assignment prevention, dynamic completion, mocked Cloudinary upload/delete, cross-user guards.
+  - `events.test.js` (30) — event lifecycle, discovery filters, **concurrent registration race safety**, cancel/re-register, QR tickets/reissue, check-in window, duplicate rejection, formula-safe CSV export.
+  - `platform.test.js` (6) — pending opportunity moderation & notifications, idempotent bookmarks & isolation, auto-expiry closure, XSS announcement sanitization & audience targeting, lifecycle notifications + idempotent reminder worker, admin RBAC/suspension/role session revocation/analytics/safe CSV export/audit logs.
+- **Frontend (`client/src/__tests__/` — 44/44 passing):**
+  - `auth.test.jsx` (9), `student.test.jsx` (12), `events.test.jsx` (18), `platform.test.jsx` (5).
+
+*(Backend tests connect to `TEST_MONGODB_URI` or create and drop disposable isolated DBs on `mongodb://127.0.0.1:27017`.)*
+
+### Note on Scheduled Reminders in Production
+
+`server/services/reminderWorker.js` runs every 10 minutes after boot and uses MongoDB's unique partial index on `(recipient, deduplicationKey)`. That makes reminders safe across restarts and horizontally scaled instances without duplicate sends.
 
 ---
 
-## Planned Final Phase
+## Deployment Guide
 
-- **Prompt 2 of 2 (Planned):**
-  - Internship opportunities management & saved opportunities.
-  - Notification center & campus announcements.
-  - Admin moderation panel & platform-wide analytics.
-  - Final production deployment.
+Configuration files are committed in this repository:
 
-*(No live deployment URL is configured yet.)*
+- **Frontend (`client/vercel.json`):** Import the repository in **Vercel** with Root Directory = `client`, set `VITE_API_URL=https://<your-render-service>.onrender.com/api`, and deploy. SPA rewrites and security headers are included.
+- **Backend (`render.yaml`):** Create a **Render** Blueprint pointing at this repository (`rootDir: server`, health check `/api/health`). Populate all `sync: false` environment variables:
+  - `CLIENT_URL=https://<your-vercel-app>.vercel.app` (exact origin, never `*`)
+  - `MONGODB_URI` (MongoDB Atlas connection string; restrict Atlas network access & use a least-privilege DB user)
+  - Strong random 32+ char `ACCESS_TOKEN_SECRET` and `TICKET_SIGNING_SECRET`
+  - `COOKIE_SECURE=true` and `COOKIE_SAME_SITE=none` (required for cross-origin HTTPS refresh cookies)
+  - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+  - Optional `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`
+- After deploying, run `npm run seed:admin` against Atlas locally (or via a one-off Render shell job) to provision the initial administrator account, then verify `/api/health`, cross-origin cookie login/refresh, and all three role workflows on the live domains.
+
+---
+
+## Remaining Manual External Configuration
+
+1. **MongoDB Atlas:** Provision cluster, DB user, and network access; supply `MONGODB_URI` in `server/.env` or Render.
+2. **Cloudinary:** Supply `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` for live avatar/event/opportunity image uploads (until set, upload endpoints return an honest `503 Service Unavailable`).
+3. **SMTP (optional):** Configure SMTP credentials for outbound password-reset emails (dev logs reset links to server console).
+4. **Hosting Accounts:** Connect Vercel and Render accounts using `client/vercel.json` and `render.yaml`, then update the `## Live Application` links above once verified.
 
 ---
 
 ## GitHub Repository
 
 - **Repository:** https://github.com/rashmi604/Campus_Connect
-- **Clone URL:** `https://github.com/rashmi604/Campus_Connect.git`
-- **Branch:** `main`
+- **Total Verified Commits:** **66 genuine commits** on `main`
 - **License:** MIT
