@@ -8,9 +8,9 @@ export function WelcomeBanner({ studentName = 'Student', completionPercentage = 
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 1, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className="surface-gradient-brand relative overflow-hidden rounded-3xl px-6 py-8 text-white shadow-[0_24px_60px_-28px_rgba(30,27,75,0.55)] sm:px-9 sm:py-9"
     >
       <div className="bg-grid-dark mask-radial-fade pointer-events-none absolute inset-0" aria-hidden="true" />

@@ -170,6 +170,8 @@ export function AdminDashboardPage() {
                       stroke="#4f46e5"
                       fill="#e0e7ff"
                       strokeWidth={2}
+                      dot={{ r: 4, fill: '#4f46e5' }}
+                      isAnimationActive={false}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -186,7 +188,13 @@ export function AdminDashboardPage() {
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
                     <Tooltip />
-                    <Bar dataKey="count" name="Registrations" fill="#7c3aed" radius={[6, 6, 0, 0]} />
+                    <Bar
+                      dataKey="count"
+                      name="Registrations"
+                      fill="#7c3aed"
+                      radius={[6, 6, 0, 0]}
+                      isAnimationActive={false}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

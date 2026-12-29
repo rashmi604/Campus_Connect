@@ -109,7 +109,7 @@ export function AdminAnalyticsPage() {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
                 <Tooltip />
                 <Legend />
-                <Area type="monotone" dataKey="count" name="New Users" stroke="#4f46e5" fill="#e0e7ff" strokeWidth={2} />
+                <Area type="monotone" dataKey="count" name="New Users" stroke="#4f46e5" fill="#e0e7ff" strokeWidth={2} dot={{ r: 4, fill: '#4f46e5' }} isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -122,7 +122,7 @@ export function AdminAnalyticsPage() {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="count" name="Events" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" name="Events" fill="#6366f1" radius={[6, 6, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -135,7 +135,7 @@ export function AdminAnalyticsPage() {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="count" name="Registrations" stroke="#7c3aed" strokeWidth={2.5} />
+                <Line type="monotone" dataKey="count" name="Registrations" stroke="#7c3aed" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -148,7 +148,7 @@ export function AdminAnalyticsPage() {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="count" name="Check-Ins" stroke="#10b981" strokeWidth={2.5} />
+                <Line type="monotone" dataKey="count" name="Check-Ins" stroke="#10b981" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -160,7 +160,7 @@ export function AdminAnalyticsPage() {
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
                 <Tooltip />
-                <Bar dataKey="count" name="Listings" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" name="Listings" fill="#0ea5e9" radius={[6, 6, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -213,9 +213,9 @@ export function AdminAnalyticsPage() {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="users" name="Users" stroke="#4f46e5" strokeWidth={2} />
-                <Line type="monotone" dataKey="registrations" name="Registrations" stroke="#7c3aed" strokeWidth={2} />
-                <Line type="monotone" dataKey="checkIns" name="Check-Ins" stroke="#10b981" strokeWidth={2} />
+                <Line type="monotone" dataKey="users" name="Users" stroke="#4f46e5" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+                <Line type="monotone" dataKey="registrations" name="Registrations" stroke="#7c3aed" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+                <Line type="monotone" dataKey="checkIns" name="Check-Ins" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
