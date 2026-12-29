@@ -448,8 +448,30 @@ export const updateEvent = async (eventId, user, updates) => {
     event[key] = value;
   }
 
+  const materialFields = [
+    'title',
+    'startDate',
+    'endDate',
+    'venue',
+    'eventMode',
+    'onlineMeetingUrl',
+    'registrationDeadline',
+  ];
+  const hasMaterialChange = materialFields.some((field) => field in updates);
+
   await event.save();
   await event.populate('organizer', 'fullName college');
+
+  if (event.status === 'Published' && hasMaterialChange) {
+    emitLifecycleEvent(LIFECYCLE_EVENTS.EVENT_UPDATED, {
+      eventId: event._id.toString(),
+      slug: event.slug,
+      title: event.title,
+      updatedFields: materialFields.filter((field) => field in updates),
+      updatedAt: event.updatedAt?.toISOString?.() || new Date().toISOString(),
+    });
+  }
+
   return formatPublicEvent(event, { includeOrganizerPrivate: true });
 };
 

@@ -2,11 +2,13 @@ import http from 'node:http';
 import app from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
+import { startReminderScheduler, stopReminderScheduler } from './services/reminderWorker.js';
 
 const server = http.createServer(app);
 
 const startServer = async () => {
   await connectDatabase();
+  startReminderScheduler();
 
   server.listen(env.port, () => {
     console.log(
@@ -17,6 +19,7 @@ const startServer = async () => {
 
 const shutdown = async (signal) => {
   console.log(`[CampusConnect] Received ${signal}. Closing resources...`);
+  stopReminderScheduler();
   server.close(async () => {
     try {
       await disconnectDatabase();

@@ -7,8 +7,11 @@ import { env } from './config/env.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import apiRoutes from './routes/index.js';
+import { registerNotificationListeners } from './services/notificationListeners.js';
 import { ApiError } from './utils/ApiError.js';
 import { sendSuccess } from './utils/ApiResponse.js';
+
+registerNotificationListeners();
 
 const app = express();
 
