@@ -7,6 +7,7 @@ import {
   publishAnnouncement,
   updateAnnouncement,
 } from '../services/announcementService.js';
+import { recordAuditLog } from '../services/auditService.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
 
 export const listPublicAnnouncementsHandler = async (req, res, next) => {
@@ -66,6 +67,14 @@ export const updateAnnouncementHandler = async (req, res, next) => {
 export const publishAnnouncementHandler = async (req, res, next) => {
   try {
     const announcement = await publishAnnouncement(req.params.announcementId, req.user);
+    await recordAuditLog({
+      actorId: req.user.id,
+      action: 'announcement.published',
+      targetType: 'Announcement',
+      targetId: announcement.id,
+      metadata: { title: announcement.title, audience: announcement.audience, priority: announcement.priority },
+      ipAddress: req.ip || '',
+    });
     return sendSuccess(res, {
       message: 'Announcement published and audience notified.',
       announcement,
@@ -78,6 +87,14 @@ export const publishAnnouncementHandler = async (req, res, next) => {
 export const archiveAnnouncementHandler = async (req, res, next) => {
   try {
     const announcement = await archiveAnnouncement(req.params.announcementId, req.user);
+    await recordAuditLog({
+      actorId: req.user.id,
+      action: 'announcement.archived',
+      targetType: 'Announcement',
+      targetId: announcement.id,
+      metadata: { title: announcement.title },
+      ipAddress: req.ip || '',
+    });
     return sendSuccess(res, {
       message: 'Announcement archived.',
       announcement,
