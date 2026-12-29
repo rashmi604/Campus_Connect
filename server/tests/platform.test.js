@@ -84,6 +84,17 @@ describe('CampusConnect Modules 6–8 Integration & Authorization API', () => {
   beforeAll(async () => {
     const baseUri = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017';
     await mongoose.connect(`${baseUri}/${dbName}`, { serverSelectionTimeoutMS: 5000 });
+    await Promise.all([
+      User.init(),
+      Session.init(),
+      Event.init(),
+      Registration.init(),
+      Opportunity.init(),
+      SavedOpportunity.init(),
+      Notification.init(),
+      Announcement.init(),
+      AuditLog.init(),
+    ]);
   });
 
   beforeEach(async () => {
